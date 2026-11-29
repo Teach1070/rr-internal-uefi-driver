@@ -36,6 +36,7 @@ using Microsoft::WRL::ComPtr;
 
 static volatile LONG g_menu_visible;
 static volatile LONG g_ready;
+static volatile LONG g_loading;   /* 1 = worker paused for a scene transition */
 static volatile LONG g_hook_installed;
 static SRWLOCK g_snapshot_lock = SRWLOCK_INIT;
 static constexpr int snapshot_capacity = 128;
@@ -466,15 +467,19 @@ static DWORD WINAPI game_worker(LPVOID param) {
     static unsigned gen_last;
     static ULONGLONG pause_until;
     for (;;) {
-        /* On a world/scene change the title is rebuilding its roster. Pause the
-         * worker entirely for 2s so it neither fights the loader nor chases
-         * half-freed entities (the game's own loading bug then crashes it). */
+        /* A world/scene change means the title is rebuilding its roster: enter a
+         * loading hold so neither the worker nor the render thread fights the
+         * loader (the game's own loading path then crashes with a use-after-free). */
         const unsigned generation = game_world_generation();
         if (generation != gen_last) {
             gen_last = generation;
-            pause_until = GetTickCount64() + 2000;
+            pause_until = GetTickCount64() + 10000;   // 10s hold
         }
-        if (GetTickCount64() < pause_until) { Sleep(200); continue; }
+        if (GetTickCount64() < pause_until) {
+            InterlockedExchange(&g_loading, 1);
+            Sleep(200);
+            continue;
+        }
 
         const ULONGLONG started = GetTickCount64();
         {
@@ -494,13 +499,13 @@ static DWORD WINAPI game_worker(LPVOID param) {
             ReleaseSRWLockExclusive(&g_snapshot_lock);
         }
         const ULONGLONG elapsed = GetTickCount64() - started;
-        /* A heavy scan means the game is loading/transitioning; back off so the
-         * worker stops spinning against the title and slowing the load further. */
+        /* A very heavy scan is the loading period itself: hold for 5s and flag the
+         * render thread to skip the ESP so nothing chases half-loaded entities. */
         DWORD delay;
-        if (elapsed < sample_period_ms) delay = sample_period_ms - (DWORD)elapsed;  // ~125 Hz idle
-        else if (elapsed < 50)          delay = 50;                                  // ~20 Hz (heavy)
-        else if (elapsed < 150)         delay = 200;                                 // ~5 Hz
-        else                            delay = 2000;                                // ~0.5 Hz (loading)
+        if (elapsed < sample_period_ms) { delay = sample_period_ms - (DWORD)elapsed; InterlockedExchange(&g_loading, 0); }
+        else if (elapsed < 50)          { delay = 50;                              InterlockedExchange(&g_loading, 0); }
+        else if (elapsed < 150)         { delay = 200;                             InterlockedExchange(&g_loading, 0); }
+        else                            { delay = 2000; pause_until = GetTickCount64() + 5000; InterlockedExchange(&g_loading, 1); }
         LARGE_INTEGER due;
         due.QuadPart = -(LONGLONG)delay * 10000;
         if (!timer || !SetWaitableTimer(timer, &due, 0, NULL, NULL, FALSE) ||
@@ -814,17 +819,21 @@ static void draw_frame(IDXGISwapChain* swap) {
          * keep the aim and the feature feed idle for a moment so nothing chases
          * a freed pointer during the transition. */
         const bool settling = gen_at && (now_tick - gen_at) < 1000;
+        /* The worker raises g_loading while it holds for a scene rebuild; the
+         * render thread must also stand down so it does not chase the same
+         * half-freed roster. */
+        const bool loading = settling || (InterlockedCompareExchange(&g_loading, 0, 0) != 0);
         const int count = last_sequence && last_generation == world_gen &&
                           now_tick - last_snapshot <= 250 ? g_last_players : 0;
         RR_CAMERA render_camera = camera;
-        if (count) game_refresh_render_camera(&render_camera);
-        rr_features_feed(count && !settling && GetForegroundWindow() == g_window &&
+        if (count && !loading) game_refresh_render_camera(&render_camera);
+        rr_features_feed(count && !loading && GetForegroundWindow() == g_window &&
                          !InterlockedCompareExchange(&g_menu_visible, 0, 0), &render_camera);
-        if (count) {
+        if (count && !loading) {
             game_cam_render_state(&render_camera);
             game_refresh_render_players(players, count, &render_camera);
         }
-        if ((g_present_n % 120) == 0) {
+        if (!loading && (g_present_n % 120) == 0) {
             far_players = far_visible = 0;
             furthest_player = 0.0f;
             for (int i = 0; i < count; ++i) {
@@ -843,13 +852,13 @@ static void draw_frame(IDXGISwapChain* swap) {
         /* FOV pin stays live with the menu closed or the aim bind idle. */
         game_cam_fov((float)br_get()->cam_fov);
         InterlockedExchange(&g_rphase, 2);
-        if (!settling) aim_tick(players, count, &render_camera);
+        if (!loading) aim_tick(players, count, &render_camera);
         else aim_release();
         /* Draw every present, roster or not: the aim ring and the self line are
          * roster-independent and their absence in the lobby read as a dead
          * overlay. */
         InterlockedExchange(&g_rphase, 3);
-        if (!amphetaminehaxx::streamer_mode())
+        if (!loading && !amphetaminehaxx::streamer_mode())
             draw_esp(players, count, &render_camera,
                      (int)g_width, (int)g_height);
         if (!count) ++g_empty_n;
