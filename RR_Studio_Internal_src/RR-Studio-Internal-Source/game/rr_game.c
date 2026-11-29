@@ -1004,15 +1004,11 @@ static DWORD WINAPI scan_worker(LPVOID p) {
             }
             const int stalled = (roster_empty_since && now - roster_empty_since >= 2500) ||
                                 (rig_stall_since && now - rig_stall_since >= 4000);
-            if (stalled && (!last_forced_walk || now - last_forced_walk >= 15000)) {
-                last_forced_walk = now;
-                full = 1;
-                /* The point of this pass is the sweep: bypass instance_scan's
-                 * 15 s heap gate so the new map is scanned now. */
-                g_heap_scan_at = 0;
-                roster_empty_since = 0;
-                rig_stall_since = 0;
-            }
+            /* A stalled roster (empty, or present but rig-less) is the game
+             * mid-load. Forcing a full region walk here contends with the loader
+             * and triggers the game's own loading crash, so just let the light
+             * dictionary channels recover once the load finishes. */
+            (void)stalled;
         }
 
         if (now - last_entry_scan >= 1000) {
