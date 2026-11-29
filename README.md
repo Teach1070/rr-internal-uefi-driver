@@ -39,8 +39,13 @@ hook IDXGISwapChain::Present → ESP + menu sur le swap chain du jeu
 
 ```
 rob_run_internal/
+├── usb/                    ← CONTENU COMPLET DE LA CLÉ USB
+│   ├── memory.efi          ← driver (avec token)
+│   ├── startup.nsh         ← script de boot
+│   ├── README.txt          ← instructions
+│   └── EFI\Boot\bootx64.efi
 ├── uefi_driver/            Driver EFI (GNU-EFI, build dans WSL1)
-│   ├── main.c              hook SetVariable + opcodes read/write/alloc/protect/thread
+│   ├── main.c              hook SetVariable + opcodes read/write/alloc/protect
 │   ├── definitions.h       types + protocole MemoryCommand
 │   ├── Makefile            build → memory.so puis elf2efi.py → memory.efi
 │   ├── elf2efi.py          convertit ELF → PE (objcopy n'a plus les cibles efi-*)
@@ -48,11 +53,14 @@ rob_run_internal/
 ├── client/                 Client usermode du driver UEFI
 │   ├── efi_mem.h           classe Mem (open/read/write/allocate/protect/module)
 │   └── efi_mem.cpp         protocole via NtSetSystemEnvironmentValueEx ("Alex")
+├── MedaMan.cpp/.exe        launcher one-click (trouve le PID + injecte)
+├── RobRunInternal.dll      la DLL du cheat (à côté de MedaMan.exe)
 ├── manual_map.h/.cpp       manual mapper PE64 (sections/imports/relocs/exports/TLS)
 ├── sleep_stub.h            générateur du shellcode (stub one-shot + pass-through)
-├── uefi_map_inject.cpp/.exe  injecteur final
+├── uefi_map_inject.cpp/.exe  injecteur manuel (PID en argument)
 ├── proc_list.cpp/.exe      trouve le PID de ROB RUN
 ├── RR_Studio_Internal_src/ source interne complet (ESP/aim/menu/chams)
+│   └── tools/gen_offsets.py  régénère robrun_offsets.h depuis dump.cs
 └── _archive/               expériences abandonnées (patch EAC, vieux injecteurs, tests)
 ```
 
@@ -65,6 +73,7 @@ rob_run_internal/
 | `baseOperation` | `0x12824` |
 | `VARIABLE_NAME` | `L"Alex"` |
 | `COMMAND_MAGIC` | `baseOperation * 0x54642` |
+| `COMMAND_TOKEN` / `CMD_TOKEN` | `(baseOperation * 0x7A3C9E1D) ^ 0xA1B2C3D4E5F60718` |
 | `OP_INIT` (init read/write) | `* 0x612` |
 | `OP_RW` (read/write) | `* 0x823` |
 | `OP_BASE` (base module) | `* 0x289` |
@@ -110,13 +119,71 @@ cl /EHsc /std:c++17 /O2 /MD /utf-8 client\efi_mem.cpp manual_map.cpp uefi_map_in
 
 1. **Boote sur la clé USB** (message bleu = driver chargé)
 2. **Lance ROB RUN** (Steam)
-3. **Trouve le PID** : `tasklist | findstr /i "ROB"`
-4. **Injecte** :
+3. **Double-clique `MedaMan.exe`** → il trouve le PID, mappe la DLL et patche Sleep.
+4. **Entre en partie** → menu + ESP.
+
+**Menu :** `INSERT` pour ouvrir/fermer. La barre "MedaMan" en haut permet de déplacer la fenêtre.
+
+### Lancer sans MedaMan (manuel)
+
+```powershell
+tasklist | findstr /i "ROB"
+uefi_map_inject.exe "RobRunInternal.dll" <PID>
+```
+
+Le log de preuve est `%LOCALAPPDATA%\RobRunInternal\entry.log` (`present hook installed`).
+
+---
+
+## Sécurité (token)
+
+Le driver ne répond qu'aux commandes qui contiennent le **token secret** en plus du
+magic. Un programme qui devine le nom de variable `"Alex"` mais n'a pas le token est
+**rejeté** (la commande tombe dans le `oSetVariable` original).
+
+Le token est **déterministe** (calculé depuis `baseOperation`), donc un rebuild donne
+toujours le même. Il est défini à deux endroits qui **doivent rester identiques** :
+
+| fichier | constante |
+|---|---|
+| `uefi_driver/main.c` | `COMMAND_TOKEN` |
+| `client/efi_mem.cpp` | `CMD_TOKEN` |
+
+### Révoquer une clé USB perdue
+
+Si la clé est perdue ou volée, change le token pour que l'ancien driver ne marche
+plus avec ton client :
+
+1. Dans `uefi_driver/main.c`, change les constantes de dérivation :
+   ```c
+   #define COMMAND_TOKEN ((ptr64)(baseOperation * 0x7A3C9E1DULL ^ 0xA1B2C3D4E5F60718ULL))
    ```
-   uefi_map_inject.exe "RR_Studio_Internal_src\RR-Studio-Internal-Source\build\RobRunInternal.dll" <PID>
+   remplace `0x7A3C9E1D` et/ou `0xA1B2C3D4E5F60718` par d'autres valeurs aléatoires.
+2. Dans `client/efi_mem.cpp`, applique **exactement la même expression** à `CMD_TOKEN`.
+3. Rebuild le driver (WSL) et les clients (MSVC) :
+   ```bash
+   wsl -d Ubuntu bash -c "cd /mnt/c/Users/Mejri/Desktop/rob_run_internal/uefi_driver && make clean && make"
    ```
-5. **Entre en partie** → le Sleep déclenche l'injection → menu + ESP
-6. **Log de preuve** : `%LOCALAPPDATA%\RobRunInternal\entry.log` (`present hook installed`)
+   ```bat
+   cl /EHsc /std:c++17 /O2 /MD /utf-8 client\efi_mem.cpp manual_map.cpp MedaMan.cpp /Fe:MedaMan.exe /link psapi.lib
+   ```
+4. Recopie `uefi_driver\memory.efi` sur la clé USB (remplace l'ancien).
+5. Reboot.
+
+L'ancienne clé (avec l'ancien token) ne sera plus acceptée par le nouveau client, et
+inversement. Tu as "révoqué" le couple perdu.
+
+> ⚠️ Le token est de l'**obfuscation**, pas de la cryptographie : il est embarqué dans
+> les binaires. Il bloque un programme aléatoire qui devine `"Alex"`, mais pas quelqu'un
+> qui reverse-engineer tes binaires. Pour une vraie révocation, change aussi
+> `VARIABLE_NAME` et/ou `baseOperation` puis rebuild tout.
+
+### Retirer le driver
+
+Le driver n'est **pas persistant** : il vit uniquement quand tu bootes sur la clé USB.
+
+Pour le retirer complètement : **reboot sans la clé USB**. Windows démarre normalement,
+le driver n'est plus chargé, le PC est normal.
 
 ---
 
