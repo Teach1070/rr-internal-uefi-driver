@@ -1132,7 +1132,11 @@ static DWORD WINAPI scan_worker(LPVOID p) {
         }
         int camera_state = camera_near_local(g_cam_obj);
         now = GetTickCount();
-        if (g_ncache && camera_state == 0 && now - last_camera_scan >= 5000) {
+        /* The heap camera scan walks 512 MB of memory; running it every 5 s
+         * while the camera is unresolved (loading/limbo) saturates the memory
+         * bus and trips the game's own use-after-free. Make it a rare, smaller
+         * fallback instead of a hot loop. */
+        if (g_ncache && camera_state == 0 && now - last_camera_scan >= 30000) {
             last_camera_scan = now;
             game_phase_set(GAME_PHASE_CAMERA_SCAN);
             find_heap_regions(); /* scene changes can allocate new regions */
@@ -1195,7 +1199,7 @@ static uint64_t find_camera_scan(void) {
     /* The live camera usually shares the active world's heap neighborhood.
      * Search it first; fall back to all regions when it is elsewhere. */
     for (int pass = 0; pass < 2; ++pass) {
-      uint64_t radius = 512ULL << 20;
+      uint64_t radius = 256ULL << 20;
       uint64_t near_lo = g_world > radius ? g_world - radius : 0;
       uint64_t near_hi = g_world + radius;
       for (int r = 0; r < g_nregions; r++) {
