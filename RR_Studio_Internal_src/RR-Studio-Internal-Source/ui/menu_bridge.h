@@ -81,7 +81,7 @@ enum {
     X(line_w, 1, 1, 4) \
     X(radar_on, 1, 0, 1) \
     X(radar_range, 150, 25, 500) \
-    X(aa_on, 0, 0, 1) \
+    X(aa_on, 1, 0, 1) \
     X(aa_mode, 0, 0, 2) \
     X(aa_show_fov, 1, 0, 1) \
     X(aa_fov_fill, 0, 0, 1) \
