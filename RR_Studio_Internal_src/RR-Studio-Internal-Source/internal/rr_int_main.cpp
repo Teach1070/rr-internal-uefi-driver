@@ -493,10 +493,11 @@ static DWORD WINAPI game_worker(LPVOID param) {
         }
 
         const ULONGLONG started = GetTickCount64();
+        int count = 0;
         {
             InterlockedExchange(&g_ready, game_roster_ready() ? 1 : 2);
             RR_CAMERA camera{};
-            const int count = game_snapshot(staging, snapshot_capacity, &camera);
+            count = game_snapshot(staging, snapshot_capacity, &camera);
             AcquireSRWLockExclusive(&g_snapshot_lock);
             RR_PLAYER* old = published;
             published = staging;
@@ -513,7 +514,12 @@ static DWORD WINAPI game_worker(LPVOID param) {
         /* A very heavy scan is the loading period itself: hold for 5s and flag the
          * render thread to skip the ESP so nothing chases half-loaded entities. */
         DWORD delay;
-        if (elapsed < sample_period_ms) { delay = sample_period_ms - (DWORD)elapsed; InterlockedExchange(&g_loading, 0); }
+        if (count > 100) {
+            /* Limbo/loading: a huge roster (100+ entities) while the title rebuilds.
+             * Hold hard so the worker stops hammering the loader. */
+            delay = 2000; pause_until = GetTickCount64() + 3000; InterlockedExchange(&g_loading, 1);
+        }
+        else if (elapsed < sample_period_ms) { delay = sample_period_ms - (DWORD)elapsed; InterlockedExchange(&g_loading, 0); }
         else if (elapsed < 50)          { delay = 50;                              InterlockedExchange(&g_loading, 0); }
         else if (elapsed < 150)         { delay = 200;                             InterlockedExchange(&g_loading, 0); }
         else                            { delay = 2000; pause_until = GetTickCount64() + 5000; InterlockedExchange(&g_loading, 1); }
