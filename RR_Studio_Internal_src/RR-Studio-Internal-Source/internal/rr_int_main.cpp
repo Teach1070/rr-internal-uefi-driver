@@ -463,10 +463,21 @@ static DWORD WINAPI game_worker(LPVOID param) {
     HANDLE timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
                                           TIMER_MODIFY_STATE | SYNCHRONIZE);
     constexpr DWORD sample_period_ms = 8;
+    static unsigned gen_last;
+    static ULONGLONG pause_until;
     for (;;) {
+        /* On a world/scene change the title is rebuilding its roster. Pause the
+         * worker entirely for 2s so it neither fights the loader nor chases
+         * half-freed entities (the game's own loading bug then crashes it). */
+        const unsigned generation = game_world_generation();
+        if (generation != gen_last) {
+            gen_last = generation;
+            pause_until = GetTickCount64() + 2000;
+        }
+        if (GetTickCount64() < pause_until) { Sleep(200); continue; }
+
         const ULONGLONG started = GetTickCount64();
         {
-            const unsigned generation = game_world_generation();
             InterlockedExchange(&g_ready, game_roster_ready() ? 1 : 2);
             RR_CAMERA camera{};
             const int count = game_snapshot(staging, snapshot_capacity, &camera);
@@ -486,9 +497,10 @@ static DWORD WINAPI game_worker(LPVOID param) {
         /* A heavy scan means the game is loading/transitioning; back off so the
          * worker stops spinning against the title and slowing the load further. */
         DWORD delay;
-        if (elapsed < sample_period_ms) delay = sample_period_ms - (DWORD)elapsed;  // ~125 Hz when idle
+        if (elapsed < sample_period_ms) delay = sample_period_ms - (DWORD)elapsed;  // ~125 Hz idle
         else if (elapsed < 50)          delay = 50;                                  // ~20 Hz (heavy)
-        else                            delay = 200;                                 // ~5 Hz (loading)
+        else if (elapsed < 150)         delay = 200;                                 // ~5 Hz
+        else                            delay = 2000;                                // ~0.5 Hz (loading)
         LARGE_INTEGER due;
         due.QuadPart = -(LONGLONG)delay * 10000;
         if (!timer || !SetWaitableTimer(timer, &due, 0, NULL, NULL, FALSE) ||
