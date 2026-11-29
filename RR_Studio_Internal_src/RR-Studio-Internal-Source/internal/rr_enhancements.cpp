@@ -452,12 +452,12 @@ static void silent_tick(uint64_t local,uint64_t updater,const RR_V3& origin,cons
     InterlockedExchange(&silent_angles_at,(LONG)GetTickCount());
     const int input_hook=install_silent_input_hook();
     InterlockedExchange(&silent_input_ready,input_hook ? 1 : 0);
-    if (b->silent_path!=1) {
+    if (b->silent_path==0 || b->silent_path==2) {
         ok+=vector_write(pointer(local,"LookDirection","LookDirectionModel"),"value",dir)>0;
         ok+=vector_write(pointer(local,"ShotInterpolationModel","ShotInterpolationModel"),"lookDirection",dir)>0;
         ok+=vector_write(pointer(local,"LastLookDirection","LastLookDirectionModel"),"Direction",dir)>0;
     }
-    if (b->silent_path!=0) {
+    if (b->silent_path==1 || b->silent_path==2) {
         uint64_t model=pointer(updater,"battleModel","BattleModel");
         uint64_t input=pointer(model,"BattleInputModel");
         if (!input) input=pointer(model,"InputModel");

@@ -662,7 +662,10 @@ static void aim_tick(const RR_PLAYER* players, int count, const RR_CAMERA* cam) 
         return;
     }
     const RR_PLAYER* p = pick.player;
-    if (b->silent_path >= 0) rr_features_silent(1, pick.point);
+    /* silent_path == 3 is "off": never feed the in-game aim writes, which are
+     * the only writes the cheat makes and the main corruption risk on loading. */
+    if (b->silent_path < 3) rr_features_silent(1, pick.point);
+    else rr_features_silent(0, RR_V3{});
     if (camera_lock) {
         if (!game_cam_track(cam, p->addr, pick.point, b->aa_smooth)) return;
         g_aim_locked_addr = p->addr;

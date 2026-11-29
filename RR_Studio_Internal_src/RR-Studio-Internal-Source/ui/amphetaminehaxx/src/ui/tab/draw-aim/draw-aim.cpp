@@ -28,7 +28,7 @@ void DrawAim(Canvas& c, UiState& state) {
     check(c,"skip party",b.aa_team_check);
     check(c,"target clan",b.aa_target_clan);
     check(c,"target police",b.aa_target_police);
-    c.Dropdown("silent route",b.silent_path,{"look models","input angles","both"});
+    c.Dropdown("silent route",b.silent_path,{"look models","input angles","both","off"});
     c.Text(c.x, c.y, rr_features_status(4), c.C(190,190,190));
     c.y += 16.0f * c.scale_y;
     check(c,"skip downed",b.hide_downed);

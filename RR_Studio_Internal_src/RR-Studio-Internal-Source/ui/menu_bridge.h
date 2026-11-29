@@ -102,7 +102,7 @@ enum {
     X(aa_los_on, 0, 0, 1) \
     X(aa_closest_first, 0, 0, 1) \
     X(aa_sticky, 0, 0, 1) \
-    X(silent_path, 0, 0, 2) \
+    X(silent_path, 3, 0, 3) \
     X(no_recoil, 0, 0, 1) \
     X(no_spread, 0, 0, 1) \
     X(anti_flash, 0, 0, 1) \
