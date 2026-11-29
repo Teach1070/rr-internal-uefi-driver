@@ -90,8 +90,8 @@ enum {
     X(aa_fov_spin, 0, 0, 1) \
     X(aa_fov_spin_speed, 90, 15, 360) \
     X(aa_fov_px, 150, 30, 600) \
-    X(aa_key, 0, 0, 255) \
-    X(aa_bind_mode, 2, 0, 2) \
+    X(aa_key, 2, 0, 255) \
+    X(aa_bind_mode, 0, 0, 2) \
     X(aa_smooth, 5, 0, 20) \
     X(aa_aim_cal, 100, 10, 2000) \
     X(aa_dist, 0, 0, 1000) \

@@ -6,6 +6,6 @@ namespace ui {
 void DrawBrand(Canvas& c, const UiState& s) {
     const float x = s.window_pos.x + 20, y = s.window_pos.y + 6;
     c.draw->AddCircleFilled({x + 4, y + 6}, 3, c.C(118,226,187));
-    c.Text(x + 15, y, "RR Studio  /  Internal", c.C(205,228,223));
+    c.Text(x + 15, y, "MedaMan", c.C(205,228,223));
 }
 }
