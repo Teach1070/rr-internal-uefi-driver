@@ -32,9 +32,12 @@ extern EFI_QUERY_CAPSULE_CAPABILITIES oQueryCapsuleCapabilities;
 extern EFI_QUERY_VARIABLE_INFO oQueryVariableInfo;
 
 // Struct containing data used to communicate with the client
+// token: shared secret. Only a client that knows COMMAND_TOKEN can run commands,
+// so a random program that guessed the variable name cannot drive the driver.
 typedef struct _MemoryCommand {
     int magic;
     int operation;
+    ptr64 token;
     ptr64 data[6];
 } MemoryCommand;
 

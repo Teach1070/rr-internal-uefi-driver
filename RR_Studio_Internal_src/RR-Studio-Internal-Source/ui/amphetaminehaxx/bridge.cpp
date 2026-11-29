@@ -170,10 +170,19 @@ void check(ui::Canvas& c, const char* label, int& setting, int slot) {
 
 void key(ui::Canvas& c, const char* label, int& setting, bool menu_key) {
     static ImGuiID listening;
+    static unsigned char prev_down[256];
     const ImGuiID id = ImGui::GetID(label);
     c.Label(label);
     const bool started = c.Click(c.x+20,c.y,150,19,"bind");
-    if (started) { listening = id; for (int vk=1; vk<255; ++vk) (void)GetAsyncKeyState(vk); }
+    if (started) {
+        listening = id;
+        /* Clear the &1 edge bits and snapshot the current DOWN state, so a key
+         * that is already held does not bind until it is released and pressed. */
+        for (int vk=1; vk<255; ++vk) {
+            (void)GetAsyncKeyState(vk);
+            prev_down[vk] = (GetAsyncKeyState(vk) & 0x8000) ? 1 : 0;
+        }
+    }
     const auto& color = ui::theme.control_text_color;
     char title[40]{};
     if (listening == id) strcpy_s(title,"press a key");
@@ -187,7 +196,13 @@ void key(ui::Canvas& c, const char* label, int& setting, bool menu_key) {
     c.y += 24;
     if (listening != id || started) return;
     for (int vk=1; vk<255; ++vk) {
-        if (!(GetAsyncKeyState(vk)&1)) continue;
+        unsigned char down = (GetAsyncKeyState(vk) & 0x8000) ? 1 : 0;
+        unsigned char was = prev_down[vk];
+        prev_down[vk] = down;
+        /* Bind on a real UP -> DOWN transition. The &1 edge bit is unreliable
+         * here because the game polls the mouse first and consumes it, so the
+         * menu would never see the press (right-click especially). */
+        if (!down || was) continue;
         if (vk == VK_ESCAPE) { listening=0; return; }
         if (menu_key && (vk < 7 || vk == VK_END || vk == BR_ESP_TOGGLE_KEY)) continue;
         setting = vk;

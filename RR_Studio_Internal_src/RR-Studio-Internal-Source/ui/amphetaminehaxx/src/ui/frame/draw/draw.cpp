@@ -73,7 +73,7 @@ namespace ui
         float x = state.window_pos.x;
         float y = state.window_pos.y;
         ImGui::SetCursorScreenPos(ImVec2(x, y));
-        ImGui::InvisibleButton("move_window", ImVec2(680.0f, 8));
+        ImGui::InvisibleButton("move_window", ImVec2(680.0f, 22));
         if (!amphetaminehaxx::drag_moves_window && ImGui::IsItemActivated())
         {
             state.dragging = true;

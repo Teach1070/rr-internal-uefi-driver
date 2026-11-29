@@ -20,8 +20,10 @@
 #define OP_ALLOC    (BASE_OP * 0x616)   // allocate in target process
 #define OP_INJECT   (BASE_OP * 0x617)   // create thread in target process
 #define OP_PROTECT  (BASE_OP * 0x618)   // change page protection in target
+// Shared secret with the driver. Only this client can run commands.
+#define CMD_TOKEN   ((unsigned long long)(BASE_OP * 0x7A3C9E1DULL ^ 0xA1B2C3D4E5F60718ULL))
 
-typedef struct { int magic; int operation; unsigned long long data[6]; } MemoryCommand;
+typedef struct { int magic; int operation; unsigned long long token; unsigned long long data[6]; } MemoryCommand;
 
 typedef NTSTATUS(NTAPI* RtlAdjustPrivilege_t)(ULONG, BOOLEAN, BOOLEAN, PBOOLEAN);
 typedef NTSTATUS(NTAPI* NtSetSystemEnvironmentValueEx_t)(PUNICODE_STRING, GUID*, PVOID, ULONG, ULONG);
@@ -35,6 +37,7 @@ static bool g_injReady = false;
 static const wchar_t* g_varname = L"Alex";
 
 static bool send_cmd(MemoryCommand* cmd) {
+    cmd->token = CMD_TOKEN;   // shared secret, verified by the driver
     UNICODE_STRING name;
     name.Buffer = (wchar_t*)g_varname;
     name.Length = (USHORT)(wcslen(g_varname) * sizeof(wchar_t));

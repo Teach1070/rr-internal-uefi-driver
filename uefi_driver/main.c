@@ -5,6 +5,9 @@
 #define baseOperation 0x12824
 #define VARIABLE_NAME L"Alex"
 #define COMMAND_MAGIC baseOperation*0x54642
+// Shared secret: only a client that sends this exact token can run commands.
+// Derive it from the other constants so it is not a free-standing magic value.
+#define COMMAND_TOKEN ((ptr64)(baseOperation * 0x7A3C9E1DULL ^ 0xA1B2C3D4E5F60718ULL))
 
 // Our protocol GUID (should be different for every driver)
 EFI_GUID ProtocolGuid = { 0x6f84894e, 0xdd6e, 0x18f8, {0x2d, 0x7e, 0x20, 0xa3, 0xaf, 0xac, 0xb2, 0xd1} };
@@ -257,7 +260,7 @@ EFI_STATUS EFIAPI mySetVariable(IN CHAR16* VariableName, IN EFI_GUID* VendorGuid
                     // We did it!
                     // Now we can call the magic function
                     MemoryCommand* cmd = (MemoryCommand*)Data;
-                    if (cmd->magic == COMMAND_MAGIC)
+                    if (cmd->magic == COMMAND_MAGIC && cmd->token == COMMAND_TOKEN)
                     {
                         return RunCommand(cmd);
                     }
