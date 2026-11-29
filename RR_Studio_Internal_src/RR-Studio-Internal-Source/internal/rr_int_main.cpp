@@ -474,7 +474,9 @@ static DWORD WINAPI game_worker(LPVOID param) {
     auto* published = staging + snapshot_capacity;
     HANDLE timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
                                           TIMER_MODIFY_STATE | SYNCHRONIZE);
-    constexpr DWORD sample_period_ms = 8;
+    /* 8 ms (125 Hz) hammered the title with MmCopyVirtualMemory reads; 33 ms
+     * (30 Hz) is still smooth for an ESP and cuts the read load ~4x. */
+    constexpr DWORD sample_period_ms = 33;
     static unsigned gen_last;
     static ULONGLONG pause_until;
     for (;;) {
