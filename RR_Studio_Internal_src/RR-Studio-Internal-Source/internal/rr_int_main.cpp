@@ -483,7 +483,12 @@ static DWORD WINAPI game_worker(LPVOID param) {
             ReleaseSRWLockExclusive(&g_snapshot_lock);
         }
         const ULONGLONG elapsed = GetTickCount64() - started;
-        const DWORD delay = elapsed < sample_period_ms ? sample_period_ms - (DWORD)elapsed : 1;
+        /* A heavy scan means the game is loading/transitioning; back off so the
+         * worker stops spinning against the title and slowing the load further. */
+        DWORD delay;
+        if (elapsed < sample_period_ms) delay = sample_period_ms - (DWORD)elapsed;  // ~125 Hz when idle
+        else if (elapsed < 50)          delay = 50;                                  // ~20 Hz (heavy)
+        else                            delay = 200;                                 // ~5 Hz (loading)
         LARGE_INTEGER due;
         due.QuadPart = -(LONGLONG)delay * 10000;
         if (!timer || !SetWaitableTimer(timer, &due, 0, NULL, NULL, FALSE) ||
