@@ -647,6 +647,14 @@ static void aim_tick(const RR_PLAYER* players, int count, const RR_CAMERA* cam) 
     BR_Config* b = br_get();
     aim_key_poll(b);
     const int menu_open = InterlockedCompareExchange(&g_menu_visible, 0, 0) != 0;
+    static DWORD aim_diag_at;
+    const DWORD aim_diag_now = GetTickCount();
+    if (aim_diag_now - aim_diag_at >= 1500) {
+        aim_diag_at = aim_diag_now;
+        internal_logf("aim diag: on=%d menu=%d fg=%d key=%d win=%p fgwin=%p",
+                      b->aa_on, menu_open, GetForegroundWindow() == g_window ? 1 : 0,
+                      aim_key_held(b), (void*)g_window, (void*)GetForegroundWindow());
+    }
     if (!b->aa_on || menu_open || GetForegroundWindow() != g_window || !aim_key_held(b)) {
         aim_release();
         return;
@@ -716,6 +724,13 @@ static void aim_tick(const RR_PLAYER* players, int count, const RR_CAMERA* cam) 
     int mx = 0, my = 0;
     rr_aim_step(&g_steer, dx, dy, cam->fov, vh, b->aa_smooth, b->aa_aim_cal, elapsed, firing,
                 &mx, &my);
+    static DWORD move_diag_at;
+    const DWORD move_now = GetTickCount();
+    if (move_now - move_diag_at >= 1500) {
+        move_diag_at = move_now;
+        internal_logf("aim move: dx=%.1f dy=%.1f mx=%d my=%d cal=%d fov=%.1f",
+                      dx, dy, mx, my, b->aa_aim_cal, cam->fov);
+    }
     if (mx || my) aim_move(mx, my);
 }
 
