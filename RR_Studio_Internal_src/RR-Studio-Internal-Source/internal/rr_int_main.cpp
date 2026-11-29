@@ -53,6 +53,17 @@ static HWND g_window;
 static IDXGISwapChain* g_swap;
 static UINT g_width = 1920, g_height = 1080;
 
+/* g_window is the swap chain's OutputWindow, which Unity can make a CHILD of the
+ * top-level game window. Comparing it directly to GetForegroundWindow() then
+ * reports "not focused" forever; compare the root windows instead. */
+static int game_focused(void) {
+    if (!g_window || !IsWindow(g_window)) return 0;
+    const HWND fg = GetForegroundWindow();
+    if (!fg) return 0;
+    if (fg == g_window) return 1;
+    return GetAncestor(fg, GA_ROOT) == GetAncestor(g_window, GA_ROOT);
+}
+
 typedef HRESULT (WINAPI* PRESENT_FN)(IDXGISwapChain*, UINT, UINT);
 typedef HRESULT (WINAPI* PRESENT1_FN)(IDXGISwapChain1*, UINT, UINT, const DXGI_PRESENT_PARAMETERS*);
 static PRESENT_FN g_present_original;
@@ -149,7 +160,7 @@ static void release_cursor(void) {
 }
 
 static void keep_menu_cursor_free(void) {
-    if (!g_window || GetForegroundWindow() != g_window ||
+    if (!g_window || !game_focused() ||
         !InterlockedCompareExchange(&g_menu_visible, 0, 0)) return;
     /* Unity may reapply its 1x1 mouse-look clip after we opened the menu.
      * Do not change cursor position: ImGui consumes the real screen cursor. */
@@ -651,11 +662,13 @@ static void aim_tick(const RR_PLAYER* players, int count, const RR_CAMERA* cam) 
     const DWORD aim_diag_now = GetTickCount();
     if (aim_diag_now - aim_diag_at >= 1500) {
         aim_diag_at = aim_diag_now;
-        internal_logf("aim diag: on=%d menu=%d fg=%d key=%d win=%p fgwin=%p",
-                      b->aa_on, menu_open, GetForegroundWindow() == g_window ? 1 : 0,
-                      aim_key_held(b), (void*)g_window, (void*)GetForegroundWindow());
+        internal_logf("aim diag: on=%d menu=%d fg=%d key=%d win=%p fgwin=%p root=%p fgroot=%p",
+                      b->aa_on, menu_open, game_focused() ? 1 : 0,
+                      aim_key_held(b), (void*)g_window, (void*)GetForegroundWindow(),
+                      (void*)GetAncestor(g_window, GA_ROOT),
+                      (void*)GetAncestor(GetForegroundWindow(), GA_ROOT));
     }
-    if (!b->aa_on || menu_open || GetForegroundWindow() != g_window || !aim_key_held(b)) {
+    if (!b->aa_on || menu_open || !game_focused() || !aim_key_held(b)) {
         aim_release();
         return;
     }
@@ -769,7 +782,7 @@ static void draw_frame(IDXGISwapChain* swap) {
     ImGui_ImplWin32_NewFrame();
     feed_mouse();
 
-    if (GetForegroundWindow() == g_window && (GetAsyncKeyState(VK_F10) & 1)) {
+    if (game_focused() && (GetAsyncKeyState(VK_F10) & 1)) {
         amphetaminehaxx::toggle_streamer_mode();
         if (amphetaminehaxx::streamer_mode()) br_set_menu_visible(0);
     }
@@ -842,7 +855,7 @@ static void draw_frame(IDXGISwapChain* swap) {
                           now_tick - last_snapshot <= 250 ? g_last_players : 0;
         RR_CAMERA render_camera = camera;
         if (count && !loading) game_refresh_render_camera(&render_camera);
-        rr_features_feed(count && !loading && GetForegroundWindow() == g_window &&
+        rr_features_feed(count && !loading && game_focused() &&
                          !InterlockedCompareExchange(&g_menu_visible, 0, 0), &render_camera);
         if (count && !loading) {
             game_cam_render_state(&render_camera);
