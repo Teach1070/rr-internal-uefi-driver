@@ -1,0 +1,40 @@
+# Build artifacts
+*.obj
+*.o
+*.so
+*.pdb
+*.map
+*.exp
+*.lib
+*.ilk
+*.log
+
+# RR-Studio intermediate build output (keep only the final DLL)
+RR_Studio_Internal_src/RR-Studio-Internal-Source/build/*.obj
+RR_Studio_Internal_src/RR-Studio-Internal-Source/build/*.pdb
+RR_Studio_Internal_src/RR-Studio-Internal-Source/build/*.map
+RR_Studio_Internal_src/RR-Studio-Internal-Source/build/*.exp
+RR_Studio_Internal_src/RR-Studio-Internal-Source/build/*.lib
+
+# UEFI driver intermediate ELF (keep the final .efi)
+uefi_driver/memory.so
+uefi_driver/main.o
+
+# Test markers
+GAME_INJECTED.txt
+INJECTED_MARKER.txt
+victim_pid.txt
+
+# Local test binaries
+map_local_test.exe
+sleep_local_test.exe
+test_dll.dll
+test_dll.obj
+minimal_dll.dll
+minimal_dll.obj
+uefi_passthrough.exe
+uefi_check.exe
+uefi_sleep_inject.exe
+
+# Dead-end experiments (EAC patching, old injectors)
+_archive/
