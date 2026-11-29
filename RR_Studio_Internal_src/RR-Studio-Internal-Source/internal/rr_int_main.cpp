@@ -788,11 +788,20 @@ static void draw_frame(IDXGISwapChain* swap) {
             }
             ReleaseSRWLockShared(&g_snapshot_lock);
         }
-        const int count = last_sequence && last_generation == game_world_generation() &&
-                          GetTickCount() - last_snapshot <= 250 ? g_last_players : 0;
+        const unsigned world_gen = game_world_generation();
+        const DWORD now_tick = GetTickCount();
+        static unsigned gen_last;
+        static DWORD gen_at;
+        if (world_gen != gen_last) { gen_last = world_gen; gen_at = now_tick; }
+        /* While the game rebuilds a scene the roster holds half-loaded entities;
+         * keep the aim and the feature feed idle for a moment so nothing chases
+         * a freed pointer during the transition. */
+        const bool settling = gen_at && (now_tick - gen_at) < 1000;
+        const int count = last_sequence && last_generation == world_gen &&
+                          now_tick - last_snapshot <= 250 ? g_last_players : 0;
         RR_CAMERA render_camera = camera;
         if (count) game_refresh_render_camera(&render_camera);
-        rr_features_feed(count && GetForegroundWindow() == g_window &&
+        rr_features_feed(count && !settling && GetForegroundWindow() == g_window &&
                          !InterlockedCompareExchange(&g_menu_visible, 0, 0), &render_camera);
         if (count) {
             game_cam_render_state(&render_camera);
@@ -817,7 +826,8 @@ static void draw_frame(IDXGISwapChain* swap) {
         /* FOV pin stays live with the menu closed or the aim bind idle. */
         game_cam_fov((float)br_get()->cam_fov);
         InterlockedExchange(&g_rphase, 2);
-        aim_tick(players, count, &render_camera);
+        if (!settling) aim_tick(players, count, &render_camera);
+        else aim_release();
         /* Draw every present, roster or not: the aim ring and the self line are
          * roster-independent and their absence in the lobby read as a dead
          * overlay. */
