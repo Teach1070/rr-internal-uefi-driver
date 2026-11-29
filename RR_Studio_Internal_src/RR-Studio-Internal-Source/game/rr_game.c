@@ -4741,9 +4741,13 @@ void game_cam_fov(float degrees) {
     const float requested = (isfinite(degrees) && degrees >= 10.0f) ? fminf(degrees, 160.0f) : 0.0f;
     static int attempted;
     const BR_Config* cfg = br_get();
+    /* The camera push hooks the game's brain-push call with hard-coded RVAs and
+     * struct offsets; on a different game build those can corrupt the camera
+     * state (the "1.0f pointer" gameplay crash). Only install it when a feature
+     * that actually needs it is on, never just because the ESP master is on. */
     if ((requested || cfg->world_sun || cfg->world_sky_glow || cfg->world_fog_custom ||
          cfg->world_fog_off || cfg->world_sky_off || cfg->world_sky_color ||
-         cfg->show_tracers || cfg->enabled || cfg->tung_tung_model) &&
+         cfg->show_tracers || cfg->tung_tung_model) &&
         !attempted && g_module) {
         attempted = install_camera_push() ? 1 : -1;
         if (attempted < 0) rr_int_log("camera > current GameAssembly layout did not match the scene hooks");
