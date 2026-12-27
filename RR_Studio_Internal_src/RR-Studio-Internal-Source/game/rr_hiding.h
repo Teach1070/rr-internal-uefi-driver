@@ -111,6 +111,14 @@ static int rr_hide_slots_read(uint64_t battle_model,RR_HIDE_SLOT* out,int max) {
 static int rr_hide_voice_read(uint64_t battle_model,RR_HIDE_SNAPSHOT* out) {
     for(int s=0;s<out->nslots;++s){out->slots[s].voice_known=0;out->slots[s].voice_hide_id=-1;}
     out->voice_participants=0;
+    /* 26/12: VoiceChatBattleParticipantModel.HideObjectEntityId no longer exists (the
+     * model only has SlotDescription/Position/SoundEmitterPosition/insd/IsPostingAudio/
+     * insy; the base has LastActiveSpeakingTs/ProductUserIdString/IsMuted/ProductUserId/
+     * AudioBuffer/IsSpeaking). The voice<->hide-object link cannot be validated, so the
+     * voice-hide part stays off (voice_known=0); the slot hiding still works. */
+    (void)battle_model;
+    return 0;
+    /* old walk kept for reference:
     uint64_t room=rr_u64(battle_model+RR_OFF_BATTLE_VOICE_ROOM);
     uint64_t participants=u_is(room,"VoiceChatBattleRoomModel")?rr_u64(room+RR_OFF_VOICE_ROOM_PARTICIPANTS):0;
     uint64_t map=u_is(participants,"VoiceChatParticipantsModel")?rr_u64(participants+RR_OFF_VOICE_STRING_MAP):0;
@@ -145,6 +153,7 @@ static int rr_hide_voice_read(uint64_t battle_model,RR_HIDE_SNAPSHOT* out) {
     if(rr_u64(map+0x10)!=tables||rr_u64(tables+0x10)!=buckets||rr_u64(battle_model+RR_OFF_BATTLE_VOICE_ROOM)!=room)return 0;
     for(int s=0;s<out->nslots;++s)if(found[s]){out->slots[s].voice_known=1;out->slots[s].voice_hide_id=hide_values[s];}
     return 1;
+    */
 }
 static int rr_hide_read(uint64_t battle_model,uint64_t world,RR_HIDE_SNAPSHOT* out) {
     memset(out,0,sizeof(*out));

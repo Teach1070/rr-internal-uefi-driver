@@ -53,7 +53,7 @@
 #define RR_OFF_VOICE_ROOM_PARTICIPANTS   0x48u  /* VoiceChatRoomModel.ParticipantsModel (dump 26/12: 0x48) */
 #define RR_OFF_VOICE_STRING_MAP          0x18u  /* Game.Global.VoiceChat.VoiceChatParticipantsModel._participantStringIdToModels */
 #define RR_OFF_VOICE_SLOT                0x40u  /* VoiceChatBattleParticipantModel._SlotDescription (dump 26/12: 0x40) */
-#define RR_OFF_VOICE_HIDE_ID             0x64u  /* Game.Battle.VoiceChat.VoiceChatBattleParticipantModel.HideObjectEntityId */
+#define RR_OFF_VOICE_HIDE_ID             0x64u  /* OLD - HideObjectEntityId removed from VoiceChatBattleParticipantModel (26/12), unused */
 #define RR_OFF_VOICE_USER_ID             0x18u  /* Game.Global.VoiceChat.VoiceChatRoomParticipantModel.ProductUserIdString */
 #define RR_OFF_VOICE_SPEAKING            0x38u  /* VoiceChatRoomParticipantModel._IsSpeaking (dump 26/12: 0x38) */
 #define RR_OFF_SLOTS_DICTIONARY          0x10u  /* BattleCharacterSlotsModel._slots (dump 26/12: plain _slots = 0x10, _slots_k__BackingField = 0x18) */
@@ -106,7 +106,7 @@
 #define RR_OFF_GAME_MODEL_LEGACY         0xC8u  /* no second slot (newest) */
 #define RR_OFF_BATTLE_ROTATION           0x40u  /* BattleModel.PlayerRotationInput */
 #define RR_RVA_SET_PLAYER_ROTATION       0x14DBB50u /* PlayerRotationInputModel.dugy(float,float,float) = old SetRotation (dump 26/12) */
-#define RR_RVA_BRAIN_PUSH_CALL           0xDC2DE8u  /* OLD - the call site is indirect now, cam-lock hook not remapped */
+#define RR_RVA_BRAIN_PUSH_CALL           0xDC2DE8u  /* DISABLED 26/12 - PushStateToUnityCamera is only called indirectly now, cam-lock hook off */
 #define RR_RVA_BRAIN_PUSH_STATE          0x65940A0u /* CinemachineBrain.PushStateToUnityCamera (dump 26/12) */
 #define RR_RVA_BRAIN_OUTPUT_CAMERA       0x65951A0u /* CinemachineBrain.get_OutputCamera (dump 26/12) */
 #define RR_RVA_CAMERA_GET_FOV            0x6D59CF0u /* UnityEngine.Camera.get_fieldOfView (dump 26/12) */
