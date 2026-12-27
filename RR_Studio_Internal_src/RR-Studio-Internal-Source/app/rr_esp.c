@@ -1726,7 +1726,7 @@ static void loot_dump_obj(uint64_t addr, const char* label) {
             if (u_string(v, s, sizeof s)) out("  \"%s\"", s);
         } else if (strstr(c2, "IntData")) {
             out("  value=%d", rr_i32(v + 0x18));
-        } else if (strstr(c2, "BoolData")) {
+        } else if (strstr(c2, "jjt")) {
             out("  value=%u", (unsigned)rr_u32(v + 0x18));
         } else if (strstr(c2, "FloatData")) {
             out("  value=%.3f", rr_f32(v + 0x18));
@@ -1745,7 +1745,7 @@ static void loot_dump_obj(uint64_t addr, const char* label) {
                 out("        inner %s @ %016llX", c3, (unsigned long long)inner);
                 if (strstr(c3, "IntData")) out(" value=%d", rr_i32(inner + 0x18));
                 else if (strstr(c3, "FloatData")) out(" value=%.3f", rr_f32(inner + 0x18));
-                else if (strstr(c3, "BoolData")) out(" value=%u", (unsigned)rr_u32(inner + 0x18));
+                else if (strstr(c3, "jjt")) out(" value=%u", (unsigned)rr_u32(inner + 0x18));
                 else if (strstr(c3, "StringData")) {
                     uint64_t sp = rr_u64(inner + 0x18);
                     char s[96];

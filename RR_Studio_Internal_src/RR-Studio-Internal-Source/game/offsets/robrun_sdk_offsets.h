@@ -130,14 +130,14 @@
 #define RR_OFF_VIEWS_CHARACTERS          0xE8u  /* BattleEntitiesUpdater._characterEntityViews (newest: 0xE8) */
 #define RR_OFF_VIEWS_CARS                0x118u  /* Game.Battle.BattleEntitiesUpdater._carEntityViews */
 #define RR_OFF_VIEWS_HELICOPTERS         0x120u  /* Game.Battle.BattleEntitiesUpdater._helicopterEntityViews */
-#define RR_OFF_AIM_BATTLE                0x30u  /* Game.Battle.Entities.Player.Updaters.BattleAimTargetUpdater._battleEntitiesModel */
-#define RR_OFF_AIM_BRAIN                 0x48u  /* Game.Battle.Entities.Player.Updaters.BattleAimTargetUpdater._cinemachineBrain */
+#define RR_OFF_AIM_BATTLE                0x48u  /* BattleAimTargetUpdater (kuc)._battleEntitiesModel - newest 0x48 */
+#define RR_OFF_AIM_BRAIN                 0x18u  /* BattleAimTargetUpdater._cinemachineBrain - newest 0x18 */
 
 /* Appended from dump.cs (AimTargetModel, TypeDefIndex 5500, dump 20261107).
  * sdk_offsets.py does not emit these payload fields; keep them here until the
  * generator reads them. TargetType 3 = AimTargetModel.Type.BattleCharacter. */
-#define RR_OFF_AIM_CHARACTER_ID          0x10u  /* Game.Battle.AimTargetModel.CharacterId */
-#define RR_OFF_AIM_TARGET_TYPE           0x14u  /* Game.Battle.AimTargetModel.TargetType */
+#define RR_OFF_AIM_CHARACTER_ID          0x10u  /* AimTargetModel (zgf)._CharacterId - newest 0x10 */
+#define RR_OFF_AIM_TARGET_TYPE           0x1Cu  /* AimTargetModel._TargetType - newest 0x1C */
 #define RR_OFF_CAM_LOOK_ROT              0x2Cu  /* OLD LookAtCameraOrientation - not published on 24/12, unused */
 
 /* CinemachineBrain, per the 2026-11-13 dump. 0xB0 is the whole
@@ -156,7 +156,7 @@
 #define RR_OFF_BRAIN_ROT_COR             0x134u /* Quaternion CameraState.OrientationCorrection */
 
 /* Camera lock writes the input the cinematic rig reads. */
-#define RR_OFF_AIM_ROT_INPUT             0x38u  /* BattleAimTargetUpdater._playerRotationInput */
+#define RR_OFF_AIM_ROT_INPUT             0x10u  /* BattleAimTargetUpdater (kuc)._playerRotationInput - newest 0x10 */
 #define RR_OFF_ROTIN_ROLL                0x28u  /* PlayerRotationInputModel._roll  (newest: 0x28) */
 #define RR_OFF_ROTIN_PITCH               0x24u  /* PlayerRotationInputModel._pitch (newest: 0x24) */
 #define RR_OFF_ROTIN_YAW                 0x10u  /* PlayerRotationInputModel._yaw   (newest: 0x10) */

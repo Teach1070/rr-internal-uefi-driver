@@ -389,8 +389,14 @@ static int ascii_at(uint64_t ptr, char* out, size_t n) {
 }
 
 /* UnityPlayer's GOM and native component layout are build-specific. Treat the
- * dump as a hint: bound every walk and verify all managed types and links. */
-#define RR_UNITY_GOM_RVA 0x2230768u
+ * dump as a hint: bound every walk and verify all managed types and links.
+ * 26/12 dump (robrun::sdk::unity_native): GOM ptr RVA 0x2277BB8,
+ * runtime scene manager RVA 0x2278400, scene state +0x9C, active head +0x20,
+ * node next +0x8 / object +0x10. */
+#define RR_UNITY_GOM_RVA      0x2277BB8u
+#define RR_UNITY_RMS_RVA      0x2278400u
+#define RR_RMS_SCENE_STATE    0x9Cu
+#define RR_RMS_ACTIVE_HEAD    0x20u
 typedef struct { uint64_t world, battle, camera, battle_model, views; } ENTRY_ROOTS;
 static int views_updater_valid(uint64_t updater, uint64_t battle);
 
@@ -454,6 +460,36 @@ static uint64_t entry_component(uint64_t object) {
     return 0;
 }
 
+/* 26/12: walk the runtime scene manager's active-object list (the GOM list
+ * offsets moved). Every candidate still goes through the managed class
+ * check, so a wrong node only costs a read. */
+static int rms_entry_game(uint64_t module, uint64_t* entry_out, uint64_t* game_out) {
+    uint64_t rms = rr_u64(module + RR_UNITY_RMS_RVA);
+    if (!PL(rms)) return 0;
+    uint64_t state = rr_u64(rms + RR_RMS_SCENE_STATE);
+    if (!PL(state)) return 0;
+    uint64_t node = rr_u64(state + RR_RMS_ACTIVE_HEAD);
+    for (int n = 0; PL(node) && n < 4096; ++n) {
+        uint64_t object = rr_u64(node + 0x10);
+        char name[64];
+        if (PL(object) && ascii_at(rr_u64(object + 0x50), name, sizeof(name)) &&
+            !strcmp(name, "UnityEntry")) {
+            uint64_t entry = entry_component(object);
+            uint64_t game = PL(entry) ? rr_u64(entry + RR_OFF_ENTRY_GAME) : 0;
+            if (u_is(game, "ago")) {
+                if (entry_out) *entry_out = entry;
+                if (game_out) *game_out = game;
+                InterlockedExchange(&g_diag_stage, 7);
+                return 1;
+            }
+        }
+        uint64_t next = rr_u64(node + 0x8);
+        if (!next || next == node) break;
+        node = next;
+    }
+    return 0;
+}
+
 /* Walk the GOM for the UnityEntry component and its Game object. The cursor
  * model hangs off Game and exists in a lobby, where the battle validation in
  * entry_roots() fails, so the menu must be able to reach it on its own. */
@@ -463,6 +499,7 @@ static int unity_entry_game(uint64_t* entry_out, uint64_t* game_out) {
     if (game_out) *game_out = 0;
     if (!rr_module("UnityPlayer.dll", &module, &size) ||
         size < RR_UNITY_GOM_RVA + 8) return 0;
+    if (rms_entry_game(module, entry_out, game_out)) return 1;
     uint64_t gom = rr_u64(module + RR_UNITY_GOM_RVA);
     if (!PL(gom)) return 0;
     const unsigned lists[] = { 0x18, 0x28, 0x08 };
@@ -1107,7 +1144,7 @@ static DWORD WINAPI scan_worker(LPVOID p) {
             last_battle_scan = now - 30000;
         }
         if (PL(g_aim_updater) && (rr_u64(g_aim_updater + RR_OFF_AIM_BATTLE) != g_battle ||
-            !class_named(rr_u64(g_aim_updater), "BattleAimTargetUpdater")))
+            !class_named(rr_u64(g_aim_updater), "kuc")))
             InterlockedExchange64((volatile LONG64*)&g_aim_updater, 0);
         const DWORD battle_scan_interval = PL(g_views_updater) ? 30000 : 2000;
         if (PL(g_world) && (!PL(g_battle) || rr_u64(g_battle + RR_OFF_BATTLE_WORLD) != g_world ||
@@ -1410,7 +1447,7 @@ static DWORD WINAPI scene_search_thread(LPVOID arg) {
                 (q->updater==3?RR_OFF_VIEWS_MODEL:(q->updater?RR_OFF_VIEWS_BATTLE:RR_OFF_BATTLE_WORLD));
             if (value!=q->needle || a+i<off) continue;
             uint64_t obj=a+i-off;
-            int valid=q->updater==2 ? (class_named(rr_u64(obj),"BattleAimTargetUpdater") &&
+            int valid=q->updater==2 ? (class_named(rr_u64(obj),"kuc") &&
                                       class_named(rr_u64(rr_u64(obj+RR_OFF_AIM_BRAIN)),"CinemachineBrain"))
                 : q->updater ? (views_updater_valid(obj,g_battle) && PL(rr_u64(obj+RR_OFF_VIEWS_CHARACTERS)))
                 : (class_named(rr_u64(obj),"zxl") && PL(rr_u64(obj+RR_OFF_BATTLE_SLOTS)));
@@ -2014,7 +2051,7 @@ static void cache_loot(int kind) {
         uint64_t flag_addr = 0;
         if (kind==1) {
             uint64_t state=rr_u64(obj+0x10),ref=rr_u64(obj+0x18); uint8_t taken=255;
-            if (!u_is(state,"BoolData") || !rr_read(state+0x18,&taken,1)) { st[LST_FLAG]++; continue; }
+            if (!u_is(state,"jjt") || !rr_read(state+0x18,&taken,1)) { st[LST_FLAG]++; continue; }
             if (taken!=0) { st[LST_EMPTY]++; continue; }
             if (!u_is(ref,"ReferenceData`1")) { st[LST_FLAG]++; continue; }
             flag_addr = state + 0x18;
@@ -2025,7 +2062,7 @@ static void cache_loot(int kind) {
         } else {
             uint64_t emptyflag=rr_u64(obj+0x30),data=PL(emptyflag)?rr_u64(emptyflag+0x10):0;
             uint8_t value=255;
-            if (!u_is(emptyflag,"PrimitiveModel`1") || !u_is(data,"BoolData") ||
+            if (!u_is(emptyflag,"PrimitiveModel`1") || !u_is(data,"jjt") ||
                 !rr_read(data+0x18,&value,1)) { st[LST_FLAG]++; continue; }
             if (value!=0) { st[LST_EMPTY]++; continue; }
             flag_addr = data + 0x18;
@@ -2269,7 +2306,7 @@ static int vehicle_seat_count(uint64_t seats, int* occupied) {
         if (!PL(seat) || !class_named(rr_u64(seat),"VehicleSeatData")) return 0;
         uint64_t flag=rr_u64(seat+RR_OFF_SEAT_OCCUPIED);
         uint8_t value=255;
-        if (!PL(flag) || !class_named(rr_u64(flag),"BoolData") ||
+        if (!PL(flag) || !class_named(rr_u64(flag),"jjt") ||
             !rr_read(flag+0x18,&value,1) || value>1) return 0;
         if (value) {
             uint64_t iddata=rr_u64(seat+RR_OFF_SEAT_ENTITY_ID); int32_t id=-1;
@@ -4016,7 +4053,7 @@ static int read_camera(RR_CAMERA* cam) {
              * blended vertical FOV, including aiming and camera transitions. */
             uint64_t aim = g_aim_updater;
             if (PL(aim) && PL(g_battle) && rr_u64(g_battle+RR_OFF_BATTLE_WORLD)==g_world &&
-                rr_u64(aim+RR_OFF_AIM_BATTLE)==g_battle && class_named(rr_u64(aim),"BattleAimTargetUpdater")) {
+                rr_u64(aim+RR_OFF_AIM_BATTLE)==g_battle && class_named(rr_u64(aim),"kuc")) {
                 uint64_t brain = rr_u64(aim+RR_OFF_AIM_BRAIN);
                 float fov = 0; RR_V3 raw;
                 if (PL(brain) && class_named(rr_u64(brain),"CinemachineBrain") &&
@@ -4038,7 +4075,7 @@ static int read_camera(RR_CAMERA* cam) {
 int game_aim_target(int32_t character_id) {
     if (!PL(g_battle_model)) return 0;
     const uint64_t aim = rr_u64(g_battle_model + RR_OFF_BATTLE_AIM);
-    if (!PL(aim) || !class_named(rr_u64(aim), "AimTargetModel")) return 0;
+    if (!PL(aim) || !class_named(rr_u64(aim), "zgf")) return 0;
     const int32_t id = character_id > 0 ? character_id : 0;
     /* AimTargetModel.Type: 0 Undefined, 3 BattleCharacter. */
     const int32_t type = id ? 3 : 0;
@@ -4542,7 +4579,7 @@ void game_cam_render_state(RR_CAMERA* cam) {
 
 static uint64_t cl_rot_model(void) {
     const uint64_t aim = g_aim_updater;
-    if (!PL(aim) || !class_named(rr_u64(aim), "BattleAimTargetUpdater")) return 0;
+    if (!PL(aim) || !class_named(rr_u64(aim), "kuc")) return 0;
     const uint64_t rot = rr_u64(aim + RR_OFF_AIM_ROT_INPUT);
     return PL(rot) && class_named(rr_u64(rot), "nuz") ? rot : 0;
 }
@@ -4905,9 +4942,9 @@ int game_is_aiming(void) {
     uint64_t priv = rr_u64(local + 0x10);
     if (!PL(priv) || !class_named(rr_u64(priv), "izf")) return 0;
     uint64_t aiming = rr_u64(priv + 0x1F0);
-    if (!PL(aiming) || !class_named(rr_u64(aiming), "AimingModel")) return 0;
+    if (!PL(aiming) || !class_named(rr_u64(aiming), "irg")) return 0;
     uint64_t data = rr_u64(aiming + 0x10);
-    if (!PL(data) || !class_named(rr_u64(data), "BoolData")) return 0;
+    if (!PL(data) || !class_named(rr_u64(data), "jjt")) return 0;
     uint8_t value = 0;
     return rr_read(data + 0x18, &value, 1) && value == 1 && world == g_world;
 }
@@ -4927,7 +4964,7 @@ int game_shot_event(void) {
         uint64_t priv=rr_u64(local+0x10);
         if (!PL(priv) || !class_named(rr_u64(priv),"izf")) return -1;
         uint64_t event=rr_u64(priv+0x18);
-        if (!PL(event) || !class_named(rr_u64(event),"EventModel") || world!=g_world) return -1;
+        if (!PL(event) || !class_named(rr_u64(event),"yji") || world!=g_world) return -1;
         cached_world=world; cached_local=local; cached_event=event; validated_at=now;
     }
     uint8_t invoked=0;
@@ -5887,7 +5924,6 @@ void game_w2s_many(const RR_CAMERA* cam, const RR_V3* world, int count, int w, i
         if (isfinite(x) && isfinite(y)) { xy[2*i]=w*0.5f+x*px; xy[2*i+1]=h*0.5f-y*py; }
     }
 }
-
 
 
 
