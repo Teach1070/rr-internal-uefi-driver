@@ -473,7 +473,7 @@ static int rms_entry_game(uint64_t module, uint64_t* entry_out, uint64_t* game_o
         uint64_t object = rr_u64(node + 0x10);
         char name[64];
         if (PL(object) && ascii_at(rr_u64(object + 0x50), name, sizeof(name)) &&
-            !strcmp(name, "vtt")) {
+            (!strcmp(name, "UnityEntry") || !strcmp(name, "vtt"))) {
             uint64_t entry = entry_component(object);
             uint64_t game = PL(entry) ? rr_u64(entry + RR_OFF_ENTRY_GAME) : 0;
             if (u_is(game, "ago")) {
@@ -510,7 +510,7 @@ static int unity_entry_game(uint64_t* entry_out, uint64_t* game_out) {
             uint64_t object = rr_u64(node + 0x10);
             char name[64];
             if (PL(object) && ascii_at(rr_u64(object + 0x50), name, sizeof(name)) &&
-                !strcmp(name, "vtt")) {
+                (!strcmp(name, "UnityEntry") || !strcmp(name, "vtt"))) {
                 uint64_t entry = entry_component(object);
                 uint64_t game = PL(entry) ? rr_u64(entry + RR_OFF_ENTRY_GAME) : 0;
                 /* Several scene objects can carry a UnityEntry; a stale one must
@@ -5924,7 +5924,6 @@ void game_w2s_many(const RR_CAMERA* cam, const RR_V3* world, int count, int w, i
         if (isfinite(x) && isfinite(y)) { xy[2*i]=w*0.5f+x*px; xy[2*i+1]=h*0.5f-y*py; }
     }
 }
-
 
 
 
