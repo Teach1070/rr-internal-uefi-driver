@@ -60,10 +60,10 @@
  *   +0x70 distance.  (The 24/12 patch had forward +0x24, up +0x30, right
  *   +0x54, position +0x70 - the fields are interleaved differently again.)
  * The projection uses fwd/right/up + FOV; CAM_DIST stays unused. */
-#define RR_OFF_CAM_POS              0x4Cu   /* BattleCameraModel.Position */
+#define RR_OFF_CAM_POS              0x64u   /* BattleCameraModel.Position (dump 26/12: 0x64) */
 #define RR_OFF_CAM_ROT              0x20u   /* BattleCameraModel.Orientation */
 #define RR_OFF_CAM_FWD              0x40u   /* BattleCameraModel.Forward */
-#define RR_OFF_CAM_RIGHT            0x64u   /* BattleCameraModel.Right */
+#define RR_OFF_CAM_RIGHT            0x4Cu   /* BattleCameraModel.Right (dump 26/12: 0x4C) */
 #define RR_OFF_CAM_UP               0x58u   /* BattleCameraModel.Up */
 #define RR_OFF_CAM_DIST             0x70u   /* BattleCameraModel.DistanceToFollowTarget */
 #define RR_OFF_HEALTH_VALUE         0x10u   /* HealthModel._health */

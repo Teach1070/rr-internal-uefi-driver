@@ -48,7 +48,7 @@ static int rr_hide_dictionary(uint64_t dict,int* count,uint64_t* entries) {
 static int rr_hide_object_read(uint64_t object,int id,RR_HIDE_OBJECT* out) {
     uint64_t desc;int desc_id;RR_V3 interaction={0};
     memset(out,0,sizeof(*out));out->id=id;
-    if(id<0||!u_is(object,"HideObjectModel")||!rr_read(object+RR_OFF_HIDE_DESC,&desc,8)||!u_is(desc,"LocationHideObjectDescription")||
+    if(id<0||!u_is(object,"ych")||!rr_read(object+RR_OFF_HIDE_DESC,&desc,8)||!u_is(desc,"dxl")||
        !rr_read(desc+RR_OFF_HIDE_DESC_ID,&desc_id,4)||desc_id!=id||!rr_read(desc+RR_OFF_HIDE_DESC_POS,&out->pos,sizeof(out->pos))||!rr_hide_position_valid(out->pos))return 0;
     int readable=rr_read(desc+RR_OFF_HIDE_DESC_INTERACT,&interaction,sizeof(interaction));
     out->anchor=rr_hide_anchor(out->pos,interaction,readable,&out->has_interaction);
@@ -79,17 +79,17 @@ static uint64_t rr_hide_identity(const char* user) {
 }
 static int rr_hide_slots_read(uint64_t battle_model,RR_HIDE_SLOT* out,int max) {
     uint64_t model=rr_u64(battle_model+RR_OFF_BATTLE_PLAYER_SLOTS),entries;int n,count=0;
-    if(!u_is(model,"BattleCharacterSlotsModel")||!rr_hide_dictionary(rr_u64(model+RR_OFF_SLOTS_DICTIONARY),&n,&entries))return -1;
+    if(!u_is(model,"izc")||!rr_hide_dictionary(rr_u64(model+RR_OFF_SLOTS_DICTIONARY),&n,&entries))return -1;
     for(int i=0;i<n;++i) {
         unsigned char row[24];int hash,id;uint64_t key,slot;
         if(!rr_read(entries+(uint64_t)i*24,row,24))return -1;
         memcpy(&hash,row,4);if(hash<0)continue;
         memcpy(&key,row+8,8);memcpy(&slot,row+16,8);
-        if(!u_is(key,"BattleCharacterSlotDescription")||!u_is(slot,"BattleCharacterSlotModel")||rr_u64(slot+RR_OFF_SLOT_DESC)!=key)return -1;
+        if(!u_is(key,"gfi")||!u_is(slot,"izw")||rr_u64(slot+RR_OFF_SLOT_DESC)!=key)return -1;
         uint64_t data=rr_u64(slot+RR_OFF_SLOT_DATA);
         if(!u_is(data,"bbf"))return -1;
         uint64_t value=rr_u64(data+RR_OFF_SLOT_ENTITY_ID);
-        if((!u_is(value,"BattleEntityIdData")&&!u_is(value,"IntData"))||!rr_read(value+0x18,&id,4)||id<-1)return -1;
+        if((!u_is(value,"bbm")&&!u_is(value,"jjf"))||!rr_read(value+0x18,&id,4)||id<-1)return -1;
         if(id<0)continue;
         if(count>=max)return -1;
         for(int j=0;j<count;++j)if(out[j].id==id||out[j].description==key)return -1;

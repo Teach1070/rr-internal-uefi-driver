@@ -30,7 +30,7 @@ static int silent_write(void) {
     uint64_t look_model = 0;
     if (!rr_read(local + OFF_CHAR_LOOK, &look_model, sizeof look_model)) return 0;
     if (!look_model) return 0;
-    if (!class_named(look_model, "LookDirectionModel")) return 0;
+    if (!class_named(look_model, "yhb")) return 0;
 
     const uint64_t cam = resolve_battle_camera();
     if (!cam) return 0;

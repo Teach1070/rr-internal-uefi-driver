@@ -326,7 +326,7 @@ static int64_t unix_ms() {
 }
 extern "C" void rr_features_target_state(RR_PLAYER* p) {
     if (!p || !p->addr || !ready()) return;
-    uint64_t state=pointer(p->addr,"StateModel","BattleCharacterStateModel");
+    uint64_t state=pointer(p->addr,"StateModel","izn");
     uint64_t dead=primitive_data(pointer(state,"isDeadModel"));
     unsigned char flag;
     int off=value_field(dead,2); /* IL2CPP_TYPE_BOOLEAN */
@@ -453,9 +453,9 @@ static void silent_tick(uint64_t local,uint64_t updater,const RR_V3& origin,cons
     const int input_hook=install_silent_input_hook();
     InterlockedExchange(&silent_input_ready,input_hook ? 1 : 0);
     if (b->silent_path==0 || b->silent_path==2) {
-        ok+=vector_write(pointer(local,"LookDirection","LookDirectionModel"),"value",dir)>0;
-        ok+=vector_write(pointer(local,"ShotInterpolationModel","ShotInterpolationModel"),"lookDirection",dir)>0;
-        ok+=vector_write(pointer(local,"LastLookDirection","LastLookDirectionModel"),"Direction",dir)>0;
+        ok+=vector_write(pointer(local,"LookDirection","yhb"),"value",dir)>0;
+        ok+=vector_write(pointer(local,"yyw","yyw"),"lookDirection",dir)>0;
+        ok+=vector_write(pointer(local,"LastLookDirection","ypr"),"Direction",dir)>0;
     }
     if (b->silent_path==1 || b->silent_path==2) {
         uint64_t model=pointer(updater,"battleModel","zdd");

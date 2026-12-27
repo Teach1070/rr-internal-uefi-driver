@@ -1481,7 +1481,7 @@ static int run_probe(void) {
     /* static-field candidates straight from the generated header */
     const struct { const char* n; uint32_t rva; } statics[] = {
         { "eqj", RR_SF_WORLDENTITIESMODEL },
-        { "WorldModel",         RR_SF_WORLDMODEL },
+        { "eqv",         RR_SF_WORLDMODEL },
         { "kjt",  RR_SF_BATTLECAMERAMODEL },
         { "ilb", RR_SF_BATTLECHARACTERMODEL },
     };
@@ -1680,7 +1680,7 @@ static void loot_dump_obj(uint64_t addr, const char* label) {
      */
     if (ok_f0 && isz_f0 >= 0x18 && isz_f0 <= 0x800) isize = isz_f0;
     else if (ok_e8 && isz_e8 >= 0x18 && isz_e8 <= 0x800) isize = isz_e8;
-    else if (strstr(cn, "LootNodeModel") || strstr(cn, "RandomLootObjectModel")) isize = 0xC0;
+    else if (strstr(cn, "yhd") || strstr(cn, "ynq")) isize = 0xC0;
     else isize = 0x100;
 
     out("  %s @ %016llX  class=%s  size=0x%X  [0xF0=%u/%s 0xE8=%u/%s]\n",
@@ -1724,7 +1724,7 @@ static void loot_dump_obj(uint64_t addr, const char* label) {
         if (strcmp(c2, "String") == 0) {
             char s[128];
             if (u_string(v, s, sizeof s)) out("  \"%s\"", s);
-        } else if (strstr(c2, "IntData")) {
+        } else if (strstr(c2, "jjf")) {
             out("  value=%d", rr_i32(v + 0x18));
         } else if (strstr(c2, "jjt")) {
             out("  value=%u", (unsigned)rr_u32(v + 0x18));
@@ -1743,7 +1743,7 @@ static void loot_dump_obj(uint64_t addr, const char* label) {
             char c3[96];
             if (PL(inner) && u_class_name(u_klass(inner), c3, sizeof c3)) {
                 out("        inner %s @ %016llX", c3, (unsigned long long)inner);
-                if (strstr(c3, "IntData")) out(" value=%d", rr_i32(inner + 0x18));
+                if (strstr(c3, "jjf")) out(" value=%d", rr_i32(inner + 0x18));
                 else if (strstr(c3, "FloatData")) out(" value=%.3f", rr_f32(inner + 0x18));
                 else if (strstr(c3, "jjt")) out(" value=%u", (unsigned)rr_u32(inner + 0x18));
                 else if (strstr(c3, "StringData")) {
@@ -1905,7 +1905,7 @@ static int run_lootset(const char* filter, int vmin, int vmax) {
         int old_min, old_max, new_min = -1, new_max = -1, dup = 0;
 
         if (!ci_contains(e->name, filter)) continue;
-        if (!u_is(e->loot, "LootNodeLootDescription")) continue;
+        if (!u_is(e->loot, "xcu")) continue;
         for (k = 0; k < ndone; ++k) if (done[k] == e->loot) { dup = 1; break; }
         if (dup) continue;
         if (ndone < (int)(sizeof(done) / sizeof(done[0]))) done[ndone++] = e->loot;
@@ -1964,7 +1964,7 @@ static int run_itemset(const char* filter, int value) {
         /* Loose loot also stores an instance quantity at +0x28 in this build.
          * Write it separately from the shared item-description value.
          */
-        if (u_is(e->loot, "LootObjectItemDescription")) {
+        if (u_is(e->loot, "xwq")) {
             int lo = rr_i32(e->loot + 0x28), ln = -1;
             if (rr_write(e->loot + 0x28, &value, 4)) ln = rr_i32(e->loot + 0x28);
             out("  %-22s loot %016llX  count %d -> %d  %s\n",
@@ -2054,7 +2054,7 @@ static int run_cashscan(long long amount, int maxdepth) {
 
         /* Any IntData/Int32Data in the graph is worth listing by value even when
          * it does not match: it shows what the wallet-sized fields look like. */
-        if (strstr(cn, "IntData") || strstr(cn, "Int32Data")) {
+        if (strstr(cn, "jjf") || strstr(cn, "Int32Data")) {
             out("[cashscan]   intdata %016llX %s value=%d\n",
                 (unsigned long long)n.addr, cn, rr_i32(n.addr + 0x18));
         }

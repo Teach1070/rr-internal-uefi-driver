@@ -44,7 +44,7 @@ void rr_los_capture_free(RR_LOS_CAPTURE* c) {
     free(s->hull_data);free(s->hulls);free(s->capsules);free(s->triangles);free(s->boxes);free(s->bodies);free(s->nodes);free(c);
 }
 RR_LOS_CAPTURE* rr_los_capture_static(uint64_t data) {
-    if(!class_has(data,"PhysicsData"))return NULL;
+    if(!class_has(data,"epy"))return NULL;
     uint64_t tree=rr_u64(data+0x18),shapes=rr_u64(data+0x20),bodies=rr_u64(data+0x28);
     if(!class_has(tree,"BVHTreeData") || !class_has(shapes,"PhysicsStaticShapesData"))return NULL;
     RR_LOS_CAPTURE* c=(RR_LOS_CAPTURE*)calloc(1,sizeof(*c));if(!c)return NULL;
@@ -96,7 +96,7 @@ void rr_los_runtime_free(RR_LOS_RUNTIME* r) {
     free(r->locals);free(r->dynamic_items);free(r->dynamic_active);free(r->dynamic_bodies);free(r);
 }
 RR_LOS_RUNTIME* rr_los_capture_runtime(uint64_t data) {
-    if(!class_has(data,"PhysicsData"))return NULL;
+    if(!class_has(data,"epy"))return NULL;
     uint64_t tree=rr_u64(data+0x38),shapes=rr_u64(data+0x40),bodies=rr_u64(data+0x48);
     uint64_t grid=rr_u64(data+0x58),dynbodies=rr_u64(data+0x68);
     if(!class_has(tree,"BVHTreeData")||!class_has(shapes,"PhysicsShapesData")||!class_has(grid,"PhysicsRegularGridData"))return NULL;

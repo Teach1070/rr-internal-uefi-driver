@@ -48,20 +48,20 @@
 #define RR_OFF_HIDE_OCCUPANT             0x10u  /* Models.Models.HideObject.HideObjectModel._entityId */
 #define RR_OFF_HIDE_DESC_ROT             0x3Cu  /* Models.References.HideObject.LocationHideObjectDescription.Orientation */
 #define RR_OFF_HIDE_DESC_INTERACT        0x4Cu  /* Models.References.HideObject.LocationHideObjectDescription.InteractPoint */
-#define RR_OFF_BATTLE_VOICE_ROOM         0x630u  /* Game.Battle.BattleModel.VoiceChatBattleRoomModel */
-#define RR_OFF_BATTLE_PLAYER_SLOTS       0x4D0u  /* Game.Battle.BattleModel.BattleCharacterSlotsModel */
-#define RR_OFF_VOICE_ROOM_PARTICIPANTS   0x38u  /* Game.Global.VoiceChat.VoiceChatRoomModel.ParticipantsModel */
+#define RR_OFF_BATTLE_VOICE_ROOM         0x608u  /* BattleModel._VoiceChatBattleRoomModel (dump 26/12: 0x608) */
+#define RR_OFF_BATTLE_PLAYER_SLOTS       0x1B8u  /* BattleModel._BattleCharacterSlotsModel (dump 26/12: 0x1B8) */
+#define RR_OFF_VOICE_ROOM_PARTICIPANTS   0x48u  /* VoiceChatRoomModel.ParticipantsModel (dump 26/12: 0x48) */
 #define RR_OFF_VOICE_STRING_MAP          0x18u  /* Game.Global.VoiceChat.VoiceChatParticipantsModel._participantStringIdToModels */
-#define RR_OFF_VOICE_SLOT                0x38u  /* Game.Battle.VoiceChat.VoiceChatBattleParticipantModel.SlotDescription */
+#define RR_OFF_VOICE_SLOT                0x40u  /* VoiceChatBattleParticipantModel._SlotDescription (dump 26/12: 0x40) */
 #define RR_OFF_VOICE_HIDE_ID             0x64u  /* Game.Battle.VoiceChat.VoiceChatBattleParticipantModel.HideObjectEntityId */
 #define RR_OFF_VOICE_USER_ID             0x18u  /* Game.Global.VoiceChat.VoiceChatRoomParticipantModel.ProductUserIdString */
-#define RR_OFF_VOICE_SPEAKING            0x21u  /* Game.Global.VoiceChat.VoiceChatRoomParticipantModel.IsSpeaking */
-#define RR_OFF_SLOTS_DICTIONARY          0x10u  /* Models.Models.BattleCharacterSlots.BattleCharacterSlotsModel._slots */
+#define RR_OFF_VOICE_SPEAKING            0x38u  /* VoiceChatRoomParticipantModel._IsSpeaking (dump 26/12: 0x38) */
+#define RR_OFF_SLOTS_DICTIONARY          0x10u  /* BattleCharacterSlotsModel._slots (dump 26/12: plain _slots = 0x10, _slots_k__BackingField = 0x18) */
 #define RR_OFF_SLOT_DATA                 0x10u  /* Models.Models.BattleCharacterSlots.BattleCharacterSlotModel._data_1 */
 #define RR_OFF_SLOT_DESC                 0x18u  /* Models.Models.BattleCharacterSlots.BattleCharacterSlotModel.Description */
 #define RR_OFF_SLOT_ENTITY_ID            0x20u  /* Models.Data.BattleCharacterSlotData.EntityId */
 #define RR_OFF_SLOT_NICKNAME             0x30u  /* Models.Data.BattleCharacterSlotData.Nickname */
-#define RR_OFF_SLOT_USER_ID              0x40u  /* Models.Data.BattleCharacterSlotData.EOSProductUserId */
+#define RR_OFF_SLOT_USER_ID              0x38u  /* BattleCharacterSlotData._EOSProductUserId (dump 26/12: 0x38) */
 #define RR_OFF_SEATS_DATA                0x10u  /* Models.Models.VehicleSeats.VehicleSeatsModel._data_1 */
 #define RR_OFF_SEAT_OCCUPIED             0x20u  /* Models.Data.Vehicle.VehicleSeatData.Occupied */
 #define RR_OFF_SEAT_ENTITY_ID            0x28u  /* Models.Data.Vehicle.VehicleSeatData.EntityId */
@@ -105,16 +105,16 @@
 #define RR_OFF_GAME_MODEL                0xC8u  /* Game.Game._gameModel (newest: 0xC8; 24/12 was 0xB8) */
 #define RR_OFF_GAME_MODEL_LEGACY         0xC8u  /* no second slot (newest) */
 #define RR_OFF_BATTLE_ROTATION           0x40u  /* BattleModel.PlayerRotationInput */
-#define RR_RVA_SET_PLAYER_ROTATION       0xC3E130u /* PlayerRotationInputModel.SetRotation(float, float, float) */
-#define RR_RVA_BRAIN_PUSH_CALL           0xDC2DE8u /* ProcessActiveCamera -> PushStateToUnityCamera */
-#define RR_RVA_BRAIN_PUSH_STATE          0xDC2E70u
-#define RR_RVA_BRAIN_OUTPUT_CAMERA       0xDC4B00u
-#define RR_RVA_CAMERA_GET_FOV            0x61E0560u
+#define RR_RVA_SET_PLAYER_ROTATION       0x14DBB50u /* PlayerRotationInputModel.dugy(float,float,float) = old SetRotation (dump 26/12) */
+#define RR_RVA_BRAIN_PUSH_CALL           0xDC2DE8u  /* OLD - the call site is indirect now, cam-lock hook not remapped */
+#define RR_RVA_BRAIN_PUSH_STATE          0x65940A0u /* CinemachineBrain.PushStateToUnityCamera (dump 26/12) */
+#define RR_RVA_BRAIN_OUTPUT_CAMERA       0x65951A0u /* CinemachineBrain.get_OutputCamera (dump 26/12) */
+#define RR_RVA_CAMERA_GET_FOV            0x6D59CF0u /* UnityEngine.Camera.get_fieldOfView (dump 26/12) */
 #define RR_OFF_GAME_START_PROCESSOR      0x88u  /* Game.Game._startGameProcessor (newest: 0x88; 24/12 was 0x38) */
-#define RR_OFF_START_SCREEN_MANAGER      0x28u  /* StartGameProcessor._screenManager (not in newest header - 24/12 value kept) */
+#define RR_OFF_START_SCREEN_MANAGER      0x50u  /* StartGameProcessor._screenManager (dump 26/12: 0x50) */
 #define RR_OFF_SCREEN_CURRENT_UPDATER    0x58u  /* ScreenManager._currentUpdater (newest: 0x58; 24/12 was 0x10) */
 #define RR_OFF_BATTLE_SCREEN_UPDATER     0x20u  /* BattleScreenUpdater._updater (newest: 0x20, unchanged) */
-#define RR_OFF_BATTLE_SCREENS_LIST       0x28u  /* BattleScreensUpdater._updaters */
+#define RR_OFF_BATTLE_SCREENS_LIST       0x38u  /* BattleScreensUpdater._updaters (dump 26/12: 0x38) */
 #define RR_OFF_COMPOSITE_UPDATERS        0x10u  /* CompositeUpdater._updaters */
 #define RR_OFF_BATTLE_UPDATER_VIEWS      0x208u /* BattleUpdater._view (newest: 0x208; 24/12 was 0x90) */
 #define RR_OFF_GAME_BATTLE               0x20u  /* Game.GameModel._battleModel (newest: 0x20; 24/12 was 0xA0) */
@@ -123,7 +123,7 @@
 #define RR_OFF_BATTLE_AIM                0x198u  /* Game.Battle.BattleModel.AimTargetModel */
 #define RR_OFF_BATTLE_WORLD_ENTITIES     0x528u  /* BattleModel._worldEntitiesModel (newest: 0x528) */
 #define RR_OFF_BATTLE_WORLD              0xD8u  /* BattleEntitiesModel._worldEntitiesModel (newest: 0xD8) */
-#define RR_OFF_BATTLE_MODELS             0x50u  /* Game.Battle.BattleEntitiesModel._models */
+#define RR_OFF_BATTLE_MODELS             0x58u  /* BattleEntitiesModel._models (dump 26/12: 0x58; 0x50 = _inventoryModels) */
 #define RR_OFF_BATTLE_SLOTS              0x98u  /* BattleEntitiesModel._characterSlotsModel (newest: 0x98; 24/12 was 0x88) */
 #define RR_OFF_VIEWS_BATTLE              0x150u  /* BattleEntitiesUpdater._battleEntitiesModel (newest: 0x150) */
 #define RR_OFF_VIEWS_MODEL               0x158u  /* BattleEntitiesUpdater._battleModel (newest: 0x158) */
@@ -166,7 +166,7 @@
  * the camera angle we just set. Reached from the battle entities model already
  * cached as g_battle. */
 #define RR_OFF_BATTLE_GLOBAL             0x30u  /* BattleEntitiesModel._globalModel (newest: 0x30; unused) */
-#define RR_OFF_GLOBAL_SENSITIVITY        0x58u  /* Game.Global.GlobalModel._sensitivityModel */
+#define RR_OFF_GLOBAL_SENSITIVITY        0x60u  /* GlobalModel._sensitivityModel (dump 26/12: 0x60) */
 #define RR_OFF_SENS_HIP                  0x10u  /* SensitivityModel.PlayerPreferenceValue */
 #define RR_OFF_SENS_AIM                  0x14u  /* SensitivityModel.PlayerPreferenceAimValue */
 
