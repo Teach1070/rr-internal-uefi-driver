@@ -1335,7 +1335,7 @@ static int run_selftest(void) {
     check(RR_OFF_CHAR_TRANSFORM == 0x58, "BattleCharacterModel.Transform from dump (0x58)");
     check(RR_OFF_WEM_BATTLE_CHARS == 0x18, "WorldEntitiesModel._battleCharacters from dump (0x18)");
     check(RR_OFF_WORLD_ENTITIES == 0x38, "WorldModel.WorldEntitiesModel from dump (0x38)");
-    check(RR_OFF_CAM_POS == 0x10 && RR_OFF_CAM_ROT == 0x1C, "BattleCameraModel Position/Orientation");
+    check(RR_OFF_CAM_POS == 0x70 && RR_OFF_CAM_FWD == 0x24, "BattleCameraModel Position/Forward (24/12)");
 
     /* 3. projection math: camera at origin looking +Z, 90 deg vertical FOV */
     RR_CAMERA cam;
@@ -1482,8 +1482,8 @@ static int run_probe(void) {
     const struct { const char* n; uint32_t rva; } statics[] = {
         { "WorldEntitiesModel", RR_SF_WORLDENTITIESMODEL },
         { "WorldModel",         RR_SF_WORLDMODEL },
-        { "BattleCameraModel",  RR_SF_BATTLECAMERAMODEL },
-        { "BattleCharacterModel", RR_SF_BATTLECHARACTERMODEL },
+        { "orq",  RR_SF_BATTLECAMERAMODEL },
+        { "sqq", RR_SF_BATTLECHARACTERMODEL },
     };
     for (int i = 0; i < (int)(sizeof(statics) / sizeof(statics[0])); i++) {
         if (!statics[i].rva) continue;
@@ -1517,7 +1517,7 @@ static int run_probe(void) {
         cls_of(obj, cn, sizeof(cn));
         out("[probe] player[0] class=%s\n", cn);
         uint64_t hits[8];
-        int h = chain_sweep_ptr(obj, 0x10, 0x200, "BattleCameraModel", hits, 8);
+        int h = chain_sweep_ptr(obj, 0x10, 0x200, "orq", hits, 8);
         out("[probe] player[0] -> BattleCameraModel hits: %d\n", h);
         for (int i = 0; i < h; i++) out("    %llX\n", (unsigned long long)hits[i]);
     }
@@ -3142,7 +3142,6 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR lpCmd, int nShow) {
     rr_drv_close();
     return 0;
 }
-
 
 
 

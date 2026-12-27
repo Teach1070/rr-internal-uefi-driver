@@ -458,7 +458,7 @@ static void silent_tick(uint64_t local,uint64_t updater,const RR_V3& origin,cons
         ok+=vector_write(pointer(local,"LastLookDirection","LastLookDirectionModel"),"Direction",dir)>0;
     }
     if (b->silent_path==1 || b->silent_path==2) {
-        uint64_t model=pointer(updater,"battleModel","BattleModel");
+        uint64_t model=pointer(updater,"battleModel","fzg");
         uint64_t input=pointer(model,"BattleInputModel");
         if (!input) input=pointer(model,"InputModel");
         if (u_is(input,"BattleInputModel")) {

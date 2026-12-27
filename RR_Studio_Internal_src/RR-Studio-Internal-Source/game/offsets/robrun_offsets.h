@@ -55,12 +55,19 @@
 #define RR_OFF_CROUCH_BOOL          0x10u   /* CrouchModel._isCrouching */
 #define RR_OFF_STANCE_REF           0x18u   /* BattleStanceModel._battleStance */
 #define RR_OFF_PBM_DATA             0x10u   /* PlayerBattleModel.Data */
-#define RR_OFF_CAM_POS              0x10u   /* BattleCameraModel.Position */
-#define RR_OFF_CAM_ROT              0x1Cu   /* BattleCameraModel.Orientation */
-#define RR_OFF_CAM_FWD              0x3Cu   /* BattleCameraModel.Forward */
-#define RR_OFF_CAM_RIGHT            0x48u   /* BattleCameraModel.Right */
-#define RR_OFF_CAM_UP               0x54u   /* BattleCameraModel.Up */
-#define RR_OFF_CAM_DIST             0x60u   /* BattleCameraModel.DistanceToFollowTarget */
+/* BattleCameraModel (class "orq" since 24/12/2026) - layout changed:
+ *   +0x24 forward, +0x30 up, +0x54 right, +0x70 position.
+ * Old layout was position +0x10, orientation +0x1C, forward +0x3C, right
+ * +0x48, up +0x54. The 24/12 update does not publish the new Orientation
+ * offset or DistanceToFollowTarget: CAM_ROT is no longer read (the camera
+ * quaternion is set to identity, the projection uses fwd/right/up), and
+ * CAM_DIST is unused. */
+#define RR_OFF_CAM_POS              0x70u   /* BattleCameraModel.Position */
+#define RR_OFF_CAM_ROT              0x1Cu   /* OLD Orientation - unknown on 24/12, not read */
+#define RR_OFF_CAM_FWD              0x24u   /* BattleCameraModel.Forward */
+#define RR_OFF_CAM_RIGHT            0x54u   /* BattleCameraModel.Right */
+#define RR_OFF_CAM_UP               0x30u   /* BattleCameraModel.Up */
+#define RR_OFF_CAM_DIST             0x60u   /* OLD DistanceToFollowTarget - unused */
 #define RR_OFF_HEALTH_VALUE         0x10u   /* HealthModel._health */
 #define RR_OFF_HEALTH_DEAD          0x18u   /* HealthModel._isDead */
 #define RR_OFF_HEALTH_MAX           0x20u   /* HealthModel._maxAmount */

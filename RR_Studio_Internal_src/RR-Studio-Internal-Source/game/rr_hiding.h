@@ -147,9 +147,9 @@ static int rr_hide_voice_read(uint64_t battle_model,RR_HIDE_SNAPSHOT* out) {
 static int rr_hide_read(uint64_t battle_model,uint64_t world,RR_HIDE_SNAPSHOT* out) {
     memset(out,0,sizeof(*out));
     int n=rr_hide_objects_read(world,out->objects,RR_MAX_HIDE_OBJECTS);if(n<0)return 0;out->nobjects=n;
-    if(!u_is(battle_model,"BattleModel"))return 1;
+    if(!u_is(battle_model,"fzg"))return 1;
     uint64_t battle=rr_u64(battle_model+RR_OFF_BATTLE_ENTITIES);
-    if(!u_is(battle,"BattleEntitiesModel")||rr_u64(battle+RR_OFF_BATTLE_WORLD)!=world)return 1;
+    if(!u_is(battle,"fzy")||rr_u64(battle+RR_OFF_BATTLE_WORLD)!=world)return 1;
     n=rr_hide_slots_read(battle_model,out->slots,RR_MAX_PLAYERS);
     if(n>=0) {
         out->nslots=n;out->slots_known=1;out->voice_known=rr_hide_voice_read(battle_model,out);

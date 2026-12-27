@@ -102,29 +102,29 @@
 #define RR_OFF_HELI_TRANSFORM            0x70u  /* Models.Models.Helicopter.HelicopterModel.Transform */
 #define RR_OFF_HELI_SEATS                0x90u  /* Models.Models.Helicopter.HelicopterModel.Seats */
 #define RR_OFF_ENTRY_GAME                0x28u  /* Start.UnityEntry._game */
-#define RR_OFF_GAME_MODEL                0xD0u  /* Game.Game.GameModel */
-#define RR_OFF_GAME_MODEL_LEGACY         0xD8u  /* Earlier Game.Game.GameModel */
+#define RR_OFF_GAME_MODEL                0xB8u  /* Game.Game._gameModel (24/12: old 0xE0) */
+#define RR_OFF_GAME_MODEL_LEGACY         0xB8u  /* no longer a second slot (24/12) */
 #define RR_OFF_BATTLE_ROTATION           0x40u  /* BattleModel.PlayerRotationInput */
 #define RR_RVA_SET_PLAYER_ROTATION       0xC3E130u /* PlayerRotationInputModel.SetRotation(float, float, float) */
 #define RR_RVA_BRAIN_PUSH_CALL           0xDC2DE8u /* ProcessActiveCamera -> PushStateToUnityCamera */
 #define RR_RVA_BRAIN_PUSH_STATE          0xDC2E70u
 #define RR_RVA_BRAIN_OUTPUT_CAMERA       0xDC4B00u
 #define RR_RVA_CAMERA_GET_FOV            0x61E0560u
-#define RR_OFF_GAME_START_PROCESSOR      0x98u  /* Game.Game._startGameProcessor */
-#define RR_OFF_START_SCREEN_MANAGER      0x20u  /* StartGameProcessor._screenManager */
-#define RR_OFF_SCREEN_CURRENT_UPDATER    0x50u  /* ScreenManager._currentUpdater */
-#define RR_OFF_BATTLE_SCREEN_UPDATER     0x18u  /* BattleScreenUpdater._updater */
+#define RR_OFF_GAME_START_PROCESSOR      0x38u  /* Game.Game._startGameProcessor (24/12: old 0x98) */
+#define RR_OFF_START_SCREEN_MANAGER      0x28u  /* StartGameProcessor._screenManager (24/12: old 0x20) */
+#define RR_OFF_SCREEN_CURRENT_UPDATER    0x10u  /* ScreenManager._currentUpdater (24/12: old 0x50) */
+#define RR_OFF_BATTLE_SCREEN_UPDATER     0x20u  /* BattleScreenUpdater._updater (24/12: old 0x18) */
 #define RR_OFF_BATTLE_SCREENS_LIST       0x28u  /* BattleScreensUpdater._updaters */
 #define RR_OFF_COMPOSITE_UPDATERS        0x10u  /* CompositeUpdater._updaters */
-#define RR_OFF_BATTLE_UPDATER_VIEWS      0x90u  /* BattleUpdater._battleEntitiesUpdater */
-#define RR_OFF_GAME_BATTLE               0x10u  /* Game.GameModel._battleModel */
-#define RR_OFF_BATTLE_ENTITIES           0x90u  /* Game.Battle.BattleModel.BattleEntitiesModel */
+#define RR_OFF_BATTLE_UPDATER_VIEWS      0x90u  /* BattleUpdater._view (24/12: 0x10 -> 0x90) */
+#define RR_OFF_GAME_BATTLE               0xA0u  /* Game.GameModel._battleModel (24/12: old 0x10) */
+#define RR_OFF_BATTLE_ENTITIES           0x180u /* Game.Battle.BattleModel._battleEntities (24/12: old 0x90) */
 #define RR_OFF_BATTLE_CAMERA             0x358u  /* Game.Battle.BattleModel.BattleCameraModel */
 #define RR_OFF_BATTLE_AIM                0x198u  /* Game.Battle.BattleModel.AimTargetModel */
 #define RR_OFF_BATTLE_WORLD_ENTITIES     0x518u  /* Game.Battle.BattleModel.WorldEntitiesModel */
 #define RR_OFF_BATTLE_WORLD              0x60u  /* Game.Battle.BattleEntitiesModel._worldEntitiesModel */
 #define RR_OFF_BATTLE_MODELS             0x50u  /* Game.Battle.BattleEntitiesModel._models */
-#define RR_OFF_BATTLE_SLOTS              0x80u  /* Game.Battle.BattleEntitiesModel._characterSlotModel */
+#define RR_OFF_BATTLE_SLOTS              0x88u  /* BattleEntitiesModel._characterSlotModel (24/12: old 0x80) */
 #define RR_OFF_VIEWS_BATTLE              0x18u  /* Game.Battle.BattleEntitiesUpdater._battleEntitiesModel */
 #define RR_OFF_VIEWS_MODEL               0x70u  /* Game.Battle.BattleEntitiesUpdater._battleModel */
 #define RR_OFF_VIEWS_CHARACTERS          0x110u  /* Game.Battle.BattleEntitiesUpdater._characterEntityViews */
@@ -138,7 +138,7 @@
  * generator reads them. TargetType 3 = AimTargetModel.Type.BattleCharacter. */
 #define RR_OFF_AIM_CHARACTER_ID          0x10u  /* Game.Battle.AimTargetModel.CharacterId */
 #define RR_OFF_AIM_TARGET_TYPE           0x14u  /* Game.Battle.AimTargetModel.TargetType */
-#define RR_OFF_CAM_LOOK_ROT              0x2Cu  /* Game.Battle.BattleCameraModel.LookAtCameraOrientation */
+#define RR_OFF_CAM_LOOK_ROT              0x2Cu  /* OLD LookAtCameraOrientation - not published on 24/12, unused */
 
 /* CinemachineBrain, per the 2026-11-13 dump. 0xB0 is the whole
  * <CurrentCameraState>k__BackingField (Cinemachine.CameraState): Lens.FieldOfView
@@ -157,8 +157,9 @@
 
 /* Camera lock writes the input the cinematic rig reads. */
 #define RR_OFF_AIM_ROT_INPUT             0x38u  /* BattleAimTargetUpdater._playerRotationInput */
-#define RR_OFF_ROTIN_YAW                 0x10u  /* PlayerRotationInputModel._yaw */
-#define RR_OFF_ROTIN_PITCH               0x14u  /* PlayerRotationInputModel._pitch */
+#define RR_OFF_ROTIN_ROLL                0x10u  /* PlayerRotationInputModel._roll  (24/12) */
+#define RR_OFF_ROTIN_PITCH               0x1Cu  /* PlayerRotationInputModel._pitch (24/12: old 0x14) */
+#define RR_OFF_ROTIN_YAW                 0x20u  /* PlayerRotationInputModel._yaw   (24/12: old 0x10) */
 
 /* Every keyboard/touch look updater scales the mouse delta by this model, so
  * zeroing it while the lock holds is what stops the mouse from writing over
