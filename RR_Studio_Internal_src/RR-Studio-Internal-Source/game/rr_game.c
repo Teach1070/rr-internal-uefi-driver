@@ -341,7 +341,7 @@ static int class_named(uint64_t k, const char* want) {
 }
 
 static int camera_validate(uint64_t c) {
-    if (!PL(c) || !class_named(u_klass(c), "orq")) return 0;
+    if (!PL(c) || !class_named(u_klass(c), "kjt")) return 0;
     RR_V3 fwd, pos;
     if (!rr_read(c + RR_OFF_CAM_FWD, &fwd, sizeof(fwd))) return 0;
     if (!rr_read(c + RR_OFF_CAM_POS, &pos, sizeof(pos))) return 0;
@@ -399,11 +399,11 @@ static uint64_t find_updater_views(uint64_t updater, uint64_t battle, unsigned d
     --*budget;
     if (views_updater_valid(updater, battle)) return updater;
     const uint64_t klass = rr_u64(updater);
-    if (class_named(klass, "BattleUpdater")) {
+    if (class_named(klass, "zet")) {
         const uint64_t views = rr_u64(updater + RR_OFF_BATTLE_UPDATER_VIEWS);
         return views_updater_valid(views, battle) ? views : 0;
     }
-    if (class_named(klass, "BattleScreenUpdater"))
+    if (class_named(klass, "zex"))
         return find_updater_views(rr_u64(updater + RR_OFF_BATTLE_SCREEN_UPDATER), battle, depth - 1, budget);
     unsigned list_offset;
     if (class_named(klass, "BattleScreensUpdater")) list_offset = RR_OFF_BATTLE_SCREENS_LIST;
@@ -478,7 +478,7 @@ static int unity_entry_game(uint64_t* entry_out, uint64_t* game_out) {
                 uint64_t game = PL(entry) ? rr_u64(entry + RR_OFF_ENTRY_GAME) : 0;
                 /* Several scene objects can carry a UnityEntry; a stale one must
                  * not end the walk before the live Game is reached. */
-                if (!u_is(game, "Game")) continue;
+                if (!u_is(game, "ago")) continue;
                 if (entry_out) *entry_out = entry;
                 if (game_out) *game_out = game;
                 InterlockedExchange(&g_diag_stage, 7);
@@ -498,22 +498,22 @@ static int entry_roots(ENTRY_ROOTS* roots) {
     if (!unity_entry_game(&entry, &game)) return 0;
     InterlockedExchange(&g_diag_stage, 3);
     uint64_t model = rr_u64(game + RR_OFF_GAME_MODEL);
-    if (!u_is(model, "yim")) model = rr_u64(game + RR_OFF_GAME_MODEL_LEGACY);
-    uint64_t battle_model = u_is(model, "yim") ? rr_u64(model + RR_OFF_GAME_BATTLE) : 0;
-    if (!u_is(battle_model, "fzg")) return 0;
+    if (!u_is(model, "agk")) model = rr_u64(game + RR_OFF_GAME_MODEL_LEGACY);
+    uint64_t battle_model = u_is(model, "agk") ? rr_u64(model + RR_OFF_GAME_BATTLE) : 0;
+    if (!u_is(battle_model, "zdd")) return 0;
     InterlockedExchange(&g_diag_stage, 4);
     uint64_t battle = rr_u64(battle_model + RR_OFF_BATTLE_ENTITIES);
-    uint64_t world = u_is(battle, "fzy") ? rr_u64(battle + RR_OFF_BATTLE_WORLD) : 0;
-    if (!u_is(world, "WorldEntitiesModel")) return 0;
+    uint64_t world = u_is(battle, "zxl") ? rr_u64(battle + RR_OFF_BATTLE_WORLD) : 0;
+    if (!u_is(world, "eqj")) return 0;
     InterlockedExchange(&g_diag_stage, 5);
     roots->world = world;
     roots->battle = battle;
     roots->battle_model = battle_model;
     uint64_t processor = rr_u64(game + RR_OFF_GAME_START_PROCESSOR);
-    if (u_is(processor, "yly")) {
+    if (u_is(processor, "aeb")) {
         uint64_t manager = rr_u64(processor + RR_OFF_START_SCREEN_MANAGER);
         unsigned budget = 128;
-        if (u_is(manager, "ScreenManager"))
+        if (u_is(manager, "agh"))
             roots->views = find_updater_views(rr_u64(manager + RR_OFF_SCREEN_CURRENT_UPDATER), battle, 8, &budget);
     }
     uint64_t camera = rr_u64(battle_model + RR_OFF_BATTLE_CAMERA);
@@ -535,7 +535,7 @@ int game_entry_probe(uint64_t* world, uint64_t* battle, uint64_t* camera) {
  * Add/Remove methods so its input path owns the OS cursor state (mouse-look
  * stops, cursor reappears, clicks land on the menu). RVAs are from the
  * 26615022 dump; both methods are plain instance calls (rcx=this, rdx=key). */
-#define RR_OFF_GAME_BUILTIN      0xC8u    /* Game.Game.BuiltInModel            */
+#define RR_OFF_GAME_BUILTIN      0xE8u    /* Game.Game.BuiltInModel (newest: 0xE8) */
 #define RR_OFF_BUILTIN_CURSOR    0x18u    /* BuiltInModel.CursorLockModel      */
 #define RR_RVA_CURSOR_ADD        0xF08F80u/* CursorLockModel.Add(key, mode)    */
 #define RR_RVA_CURSOR_REMOVE     0xF08FF0u/* CursorLockModel.Remove(key)       */
@@ -1032,8 +1032,8 @@ static DWORD WINAPI scan_worker(LPVOID p) {
         }
 
         /* Re-validate the class after a scene change; cheap when it holds. */
-        if (!g_k_char || !class_named(g_k_char, "sqq")) {
-            g_k_char = resolve_class("sqq");
+        if (!g_k_char || !class_named(g_k_char, "ilb")) {
+            g_k_char = resolve_class("ilb");
             full = 1;
         }
 
@@ -1123,7 +1123,7 @@ static DWORD WINAPI scan_worker(LPVOID p) {
             views_updater_valid(g_views_updater, g_battle) && rr_u64(g_battle + RR_OFF_BATTLE_WORLD) == g_world) {
             uint64_t model = rr_u64(g_views_updater + RR_OFF_VIEWS_MODEL);
             uint64_t timing = rr_u64(model + 0x38);
-            if (u_is(timing, "TimeModel")) {
+            if (u_is(timing, "vxo")) {
                 InterlockedExchange64(&g_time_model, (LONG64)timing);
                 InterlockedExchange64(&g_time_world, (LONG64)g_world);
             }
@@ -1273,11 +1273,11 @@ static int probe_world_class(uint64_t klass) {
 }
 
 static uint64_t resolve_world_class(void) {
-    uint64_t api = resolve_class_api("WorldEntitiesModel");
+    uint64_t api = resolve_class_api("eqj");
     if (api) return api;
-    collect_hits("WorldEntitiesModel");
+    collect_hits("eqj");
     if (!g_nhits) return 0;
-    collect_candidates("WorldEntitiesModel");
+    collect_candidates("eqj");
     for (int i = 0; i < g_ncands; i++)
         if (probe_world_class(g_cands[i])) return g_cands[i];
     return 0;
@@ -1363,9 +1363,9 @@ static uint64_t g_k_battle = 0;
 
 static int views_updater_valid(uint64_t updater, uint64_t battle) {
     if (!PL(updater) || !PL(battle) || rr_u64(updater + RR_OFF_VIEWS_BATTLE) != battle ||
-        !class_named(rr_u64(updater), "BattleEntitiesUpdater")) return 0;
+        !class_named(rr_u64(updater), "zxq")) return 0;
     uint64_t model=rr_u64(updater+RR_OFF_VIEWS_MODEL);
-    if (!PL(model) || !class_named(rr_u64(model), "fzg") || rr_u64(model+RR_OFF_BATTLE_ENTITIES)!=battle) return 0;
+    if (!PL(model) || !class_named(rr_u64(model), "zdd") || rr_u64(model+RR_OFF_BATTLE_ENTITIES)!=battle) return 0;
     return 1;
 }
 
@@ -1387,7 +1387,7 @@ int rr_character_views(uint64_t* out, int capacity) {
         uint8_t e[0x18]; uint64_t view;
         if (!rr_read(entries + (uint64_t)i * 0x18, e, sizeof(e))) continue;
         memcpy(&view, e + 0x10, 8);
-        if (!PL(view) || !class_named(rr_u64(view), "BattleCharacterEntityView")) continue;
+        if (!PL(view) || !class_named(rr_u64(view), "hzm")) continue;
         int seen = 0;
         for (int k = 0; k < count; ++k) if (out[k] == view) { seen = 1; break; }
         if (!seen) out[count++] = view;
@@ -1413,7 +1413,7 @@ static DWORD WINAPI scene_search_thread(LPVOID arg) {
             int valid=q->updater==2 ? (class_named(rr_u64(obj),"BattleAimTargetUpdater") &&
                                       class_named(rr_u64(rr_u64(obj+RR_OFF_AIM_BRAIN)),"CinemachineBrain"))
                 : q->updater ? (views_updater_valid(obj,g_battle) && PL(rr_u64(obj+RR_OFF_VIEWS_CHARACTERS)))
-                : (class_named(rr_u64(obj),"fzy") && PL(rr_u64(obj+RR_OFF_BATTLE_SLOTS)));
+                : (class_named(rr_u64(obj),"zxl") && PL(rr_u64(obj+RR_OFF_BATTLE_SLOTS)));
             if (valid && q->world==g_world && InterlockedCompareExchange(&q->found,1,0)==0) { q->result=obj; return 0; }
         }
     }
@@ -1451,7 +1451,7 @@ static uint64_t scene_search(const BATTLE_SCAN* scan, uint64_t needle, int updat
 static uint64_t find_battle_for_world(const BATTLE_SCAN* scan) { return scene_search(scan,scan->world,0); }
 static uint64_t find_views_updater(const BATTLE_SCAN* scan, uint64_t battle) {
     const uint64_t model = g_battle_model;
-    if (u_is(model, "fzg") && rr_u64(model + RR_OFF_BATTLE_ENTITIES) == battle) {
+    if (u_is(model, "zdd") && rr_u64(model + RR_OFF_BATTLE_ENTITIES) == battle) {
         const uint64_t views = scene_search(scan, model, 3);
         if (views) return views;
     }
@@ -1469,7 +1469,7 @@ static DWORD WINAPI battle_scan_worker(LPVOID p) {
         if (!views_updater_valid(updater, battle)) updater = find_views_updater(scan, battle);
         if (updater && scan->world == g_world && battle == g_battle) {
             const uint64_t model = rr_u64(updater + RR_OFF_VIEWS_MODEL);
-            if (u_is(model, "fzg") && rr_u64(model + RR_OFF_BATTLE_ENTITIES) == battle)
+            if (u_is(model, "zdd") && rr_u64(model + RR_OFF_BATTLE_ENTITIES) == battle)
                 InterlockedExchange64((volatile LONG64*)&g_battle_model, (LONG64)model);
         }
         if (updater && updater != g_views_updater && scan->world == g_world && battle == g_battle) {
@@ -1605,7 +1605,7 @@ static void cache_mesh_views(ENT_CACHE* stage, int count) {
         if (!PL(view)) continue;
         ++g_rig_seen;
         int j; for (j = 0; j < count && stage[j].id != key; ++j) {}
-        if (j == count || !class_named(rr_u64(view), "BattleCharacterEntityView")) continue;
+        if (j == count || !class_named(rr_u64(view), "hzm")) continue;
         ++g_rig_class;
         uint64_t anim = rr_u64(view + 0x28);
         uint64_t head = PL(anim) ? rr_u64(anim + 0x28) : 0;
@@ -1738,9 +1738,9 @@ static int probe_battle_class(uint64_t klass) {
 }
 
 static uint64_t resolve_battle_class(void) {
-    collect_hits("fzy");
+    collect_hits("zxl");
     if (!g_nhits) return 0;
-    collect_candidates("fzy");
+    collect_candidates("zxl");
     for (int i = 0; i < g_ncands; i++)
         if (probe_battle_class(g_cands[i])) return g_cands[i];
     return 0;
@@ -1879,7 +1879,7 @@ static int cache_from_world(void) {
 static void cache_world_markers(void) {
     static const struct { unsigned dict_off, pos_off; int kind; const char *klass, *name; } sources[] = {
         {RR_OFF_WEM_CONTAINERS, RR_OFF_CONTAINER_POS, 3, "ContainerModel", "Container"},
-        {RR_OFF_WEM_DOORS, RR_OFF_DOOR_POS, 4, "DoorModel", "Door"},
+        {RR_OFF_WEM_DOORS, RR_OFF_DOOR_POS, 4, "ymh", "Door"},
         {RR_OFF_WEM_DROPPED_LOOT, RR_OFF_DROPPED_LOOT_POS, 5, "LootModel", "Dropped loot"},
         {RR_OFF_WEM_VEHICLE_LOOT, RR_OFF_VEHICLE_LOOT_POS, 6, "VehicleLootModel", "Vehicle loot"}
     };
@@ -2034,7 +2034,7 @@ static void cache_loot(int kind) {
             lootobj=loot;
             inventory=loot_delegate_value(rr_u64(loot+0x30),0x10,"<>c__DisplayClass3_0");
         }
-        if (!u_is(inventory,"InventoryItemDescription")) { st[LST_INV]++; continue; }
+        if (!u_is(inventory,"xqf")) { st[LST_INV]++; continue; }
         int rarity=rr_i32(inventory+0x30);
         if (!rr_ok() || rarity<0 || rarity>6) { st[LST_RARITY]++; continue; }
         LOOT_CACHE *l=&staged[total]; memset(l,0,sizeof(*l));
@@ -2353,7 +2353,7 @@ static void vehicle_owner_role(uint64_t object, int kind, char* role, size_t cap
     uint64_t data = rr_u64(model + 0x10);
     if (!u_is(data, "ReferenceData`1")) return;
     uint64_t description = rr_u64(data + RR_OFF_REF_VALUE);
-    if (!u_is(description, "PlayerRoleDescription")) return;
+    if (!u_is(description, "evl")) return;
     if (!u_string(rr_u64(description + RR_OFF_DESC_NAME), role, capacity)) role[0] = 0;
 }
 
@@ -4300,9 +4300,9 @@ static void local_model_frame(int enabled);
 static void camera_apply_look(RR_Q4 rotation, uint64_t world) {
     const uint64_t battle = g_battle, model = g_battle_model;
     if (!PL(battle) || rr_u64(battle + RR_OFF_BATTLE_WORLD) != world ||
-        !u_is(model, "fzg") || rr_u64(model + RR_OFF_BATTLE_ENTITIES) != battle) return;
+        !u_is(model, "zdd") || rr_u64(model + RR_OFF_BATTLE_ENTITIES) != battle) return;
     const uint64_t input = rr_u64(model + RR_OFF_BATTLE_ROTATION);
-    if (!u_is(input, "tbm")) return;
+    if (!u_is(input, "nuz")) return;
 
     const RR_V3 forward = camera_rotate(rotation, (RR_V3){0,0,1});
     const float yaw = atan2f(forward.x, forward.z);
@@ -4312,7 +4312,7 @@ static void camera_apply_look(RR_Q4 rotation, uint64_t world) {
     typedef void (*SET_LOOK)(uint64_t, uint64_t, void*);
     UNITY_FN(RR_RVA_SET_PLAYER_ROTATION, SET_ROTATION)(input, yaw, pitch, 0.0f, NULL);
     const uint64_t battle_input = rr_u64(model + 0x50);
-    if (u_is(battle_input, "BattleInputModel")) {
+    if (u_is(battle_input, "ezt")) {
         const float angles[2] = {yaw, pitch};
         uint64_t packed;
         memcpy(&packed, angles, sizeof packed);  /* System.Numerics.Vector2 by value */
@@ -4544,7 +4544,7 @@ static uint64_t cl_rot_model(void) {
     const uint64_t aim = g_aim_updater;
     if (!PL(aim) || !class_named(rr_u64(aim), "BattleAimTargetUpdater")) return 0;
     const uint64_t rot = rr_u64(aim + RR_OFF_AIM_ROT_INPUT);
-    return PL(rot) && class_named(rr_u64(rot), "tbm") ? rot : 0;
+    return PL(rot) && class_named(rr_u64(rot), "nuz") ? rot : 0;
 }
 
 /* The active virtual camera owns the lens the brain samples. Its pointer sits
@@ -4768,7 +4768,7 @@ int game_pose_diag_init(uint64_t world_hint) {
     ENTRY_ROOTS roots;
     if (!entry_roots(&roots)) {
         memset(&roots,0,sizeof(roots));
-        if (!u_is(world_hint,"WorldEntitiesModel")) return 0;
+        if (!u_is(world_hint,"eqj")) return 0;
         roots.world=world_hint;
     }
     uint64_t entries=0; int n=0, stride=0;
@@ -4776,7 +4776,7 @@ int game_pose_diag_init(uint64_t world_hint) {
     if (!u_dict(dict,&n,&entries,&stride) || stride!=0x18 || n<1 || n>4096) return 0;
     for (int i=0;i<n;++i) {
         uint64_t obj=rr_u64(entries+(uint64_t)i*stride+0x10);
-        if (u_is(obj,"sqq")) { g_k_char=u_klass(obj); break; }
+        if (u_is(obj,"ilb")) { g_k_char=u_klass(obj); break; }
     }
     if (!g_k_char) return 0;
     g_world=roots.world; g_k_world=u_klass(roots.world); g_battle=roots.battle;g_battle_model=roots.battle_model;
@@ -4812,9 +4812,9 @@ int game_init(void) {
      * and finds nothing on an empty list. */
     game_phase_set(GAME_PHASE_INIT_CLASSES);
     find_heap_regions();
-    if (!g_k_char || !class_named(g_k_char, "sqq"))
+    if (!g_k_char || !class_named(g_k_char, "ilb"))
         g_k_char = 0;
-    if (!g_k_char) g_k_char = resolve_class("sqq");
+    if (!g_k_char) g_k_char = resolve_class("ilb");
     if (!g_k_char) {
         /* Keep the retry worker alive even without the class: it resolves it
          * again on its own, so recovery never waits for a menu re-init. */
@@ -4827,8 +4827,8 @@ int game_init(void) {
         }
         return 0;
     }
-    if (!g_k_cam || !class_named(g_k_cam, "orq")) g_k_cam = 0;
-    if (!g_k_cam) g_k_cam = resolve_camera_class("orq");
+    if (!g_k_cam || !class_named(g_k_cam, "kjt")) g_k_cam = 0;
+    if (!g_k_cam) g_k_cam = resolve_camera_class("kjt");
 
     /* The scene-level battle container is not used for roster reads. Avoid
      * scanning the entire process for it during every initialization. */
@@ -4842,7 +4842,7 @@ int game_init(void) {
         g_views_updater = roots.views;
         if (roots.camera) g_cam_obj = roots.camera;
     }
-    if (g_k_world && !class_named(g_k_world, "WorldEntitiesModel")) g_k_world = 0;
+    if (g_k_world && !class_named(g_k_world, "eqj")) g_k_world = 0;
     if (!g_k_world) g_k_world = resolve_world_class();
 
     /* A heap-wide sweep stalls the title for tens of seconds, which reads as a
@@ -4903,7 +4903,7 @@ int game_is_aiming(void) {
     if (g_cs_ready) LeaveCriticalSection(&g_cache_cs);
     if (!PL(world) || !PL(local) || rr_u64(world) != g_k_world || rr_u64(local) != g_k_char) return 0;
     uint64_t priv = rr_u64(local + 0x10);
-    if (!PL(priv) || !class_named(rr_u64(priv), "BattleCharacterPrivateModel")) return 0;
+    if (!PL(priv) || !class_named(rr_u64(priv), "izf")) return 0;
     uint64_t aiming = rr_u64(priv + 0x1F0);
     if (!PL(aiming) || !class_named(rr_u64(aiming), "AimingModel")) return 0;
     uint64_t data = rr_u64(aiming + 0x10);
@@ -4925,7 +4925,7 @@ int game_shot_event(void) {
         cached_event=0;
         if (rr_u64(world)!=g_k_world || rr_u64(local)!=g_k_char) return -1;
         uint64_t priv=rr_u64(local+0x10);
-        if (!PL(priv) || !class_named(rr_u64(priv),"BattleCharacterPrivateModel")) return -1;
+        if (!PL(priv) || !class_named(rr_u64(priv),"izf")) return -1;
         uint64_t event=rr_u64(priv+0x18);
         if (!PL(event) || !class_named(rr_u64(event),"EventModel") || world!=g_world) return -1;
         cached_world=world; cached_local=local; cached_event=event; validated_at=now;
@@ -5230,7 +5230,7 @@ static int snapshot_read(RR_PLAYER* out, int max, RR_CAMERA* cam) {
         if (cfg->show_health) {
             uint64_t data = rr_u64(snap[i].obj + RR_OFF_CHAR_DATA);
             uint64_t private_data = PL(data) ? rr_u64(data + RR_OFF_DATA_PRIVATE) : 0;
-            if (u_is(private_data, "BattleCharacterPrivateData")) {
+            if (u_is(private_data, "bbw")) {
                 uint64_t health = rr_u64(private_data + RR_OFF_PRIVATE_HEALTH); int32_t value = -1;
                 if (u_is(health, "IntData") && rr_read(health + RR_OFF_PRIM_VALUE, &value, sizeof value) &&
                     value >= 0 && value <= 10000) {
@@ -5239,10 +5239,10 @@ static int snapshot_read(RR_PLAYER* out, int max, RR_CAMERA* cam) {
                      * Only use its maximum if the model owns this exact IntData. */
                     const unsigned private_health_model = 0x1B0u;
                     uint64_t private_model = rr_u64(snap[i].obj + RR_OFF_CHAR_PRIVATE);
-                    uint64_t health_model = u_is(private_model, "BattleCharacterPrivateModel")
+                    uint64_t health_model = u_is(private_model, "izf")
                         ? rr_u64(private_model + private_health_model) : 0;
                     int32_t maximum = 0;
-                    if (u_is(health_model, "nrq") &&
+                    if (u_is(health_model, "yfb") &&
                         rr_u64(health_model + RR_OFF_HEALTH_VALUE) == health &&
                         rr_read(health_model + RR_OFF_HEALTH_MAX, &maximum, sizeof maximum) &&
                         maximum > 0 && maximum <= 10000) p->max_health = maximum;
@@ -5557,7 +5557,7 @@ static uint64_t local_character_view(uint64_t local) {
         const uint64_t entry = entries + (uint64_t)i*0x18;
         if (rr_i32(entry + 8) != id) continue;
         const uint64_t view = rr_u64(entry + 0x10);
-        if (!u_is(view, "BattleCharacterEntityView")) continue;
+        if (!u_is(view, "hzm")) continue;
         return view;
     }
     return 0;
@@ -5628,7 +5628,7 @@ void game_update_tracers(int enabled) {
         g_tr_seen.initialized = 0;
     }
     const uint64_t res = enabled && local ? rr_u64(local + RR_OFF_CHAR_SHOTRES) : 0;
-    if (!u_is(res, "ShotResultModel")) goto done;
+    if (!u_is(res, "yyt")) goto done;
     unsigned char has = 0;
     int64_t tick = 0;
     if (!rr_read(res + RR_OFF_RES_HAS, &has, 1) ||
@@ -5641,7 +5641,7 @@ void game_update_tracers(int enabled) {
     if (!has || tick == g_tr_seen.tick) goto done;
 
     const uint64_t args = rr_u64(local + RR_OFF_CHAR_SHOTARGS);
-    if (!u_is(args, "ShotArgsModel")) goto done;
+    if (!u_is(args, "yix")) goto done;
     RR_V3 origin, aim;
 #ifdef RR_INTERNAL
     if (!tr_read_args(args, &origin, &aim)) goto done;
@@ -5755,7 +5755,7 @@ static int read_frame_clock(FRAME_CLOCK* clock) {
     memset(clock, 0, sizeof(*clock));
     uint64_t world = (uint64_t)InterlockedCompareExchange64(&g_time_world, 0, 0);
     uint64_t model = (uint64_t)InterlockedCompareExchange64(&g_time_model, 0, 0);
-    if (!world || world != g_world || !u_is(model, "TimeModel")) return 0;
+    if (!world || world != g_world || !u_is(model, "vxo")) return 0;
     unsigned char fields[0x68];
     if (!rr_read(model + 0x10, fields, sizeof(fields))) return 0;
     uint64_t simulated, player;
@@ -5887,7 +5887,6 @@ void game_w2s_many(const RR_CAMERA* cam, const RR_V3* world, int count, int w, i
         if (isfinite(x) && isfinite(y)) { xy[2*i]=w*0.5f+x*px; xy[2*i+1]=h*0.5f-y*py; }
     }
 }
-
 
 
 

@@ -49,25 +49,23 @@
 #define RR_OFF_PUBLIC_ARMOR         0x38u   /* BattleCharacterPublicData.HasArmor */
 #define RR_OFF_CHAR_WEAPON          0x150u   /* BattleCharacterModel.Weapon */
 #define RR_OFF_CHAR_CROUCH          0x160u   /* BattleCharacterModel.CrouchModel */
-#define RR_OFF_CHAR_STANCE          0x1F0u   /* BattleCharacterModel.BattleStanceModel */
-#define RR_OFF_CHAR_PBM             0x258u   /* BattleCharacterModel.PlayerBattleModel */
+#define RR_OFF_CHAR_STANCE          0x1F8u   /* BattleCharacterModel.BattleStanceModel (newest: 0x1F8) */
+#define RR_OFF_CHAR_PBM             0x260u   /* BattleCharacterModel.PlayerBattleModel (newest: 0x260) */
 #define RR_OFF_WEAPON_ITEM          0x10u   /* WeaponModel._itemInHands */
 #define RR_OFF_CROUCH_BOOL          0x10u   /* CrouchModel._isCrouching */
 #define RR_OFF_STANCE_REF           0x18u   /* BattleStanceModel._battleStance */
 #define RR_OFF_PBM_DATA             0x10u   /* PlayerBattleModel.Data */
-/* BattleCameraModel (class "orq" since 24/12/2026) - layout changed:
- *   +0x24 forward, +0x30 up, +0x54 right, +0x70 position.
- * Old layout was position +0x10, orientation +0x1C, forward +0x3C, right
- * +0x48, up +0x54. The 24/12 update does not publish the new Orientation
- * offset or DistanceToFollowTarget: CAM_ROT is no longer read (the camera
- * quaternion is set to identity, the projection uses fwd/right/up), and
- * CAM_DIST is unused. */
-#define RR_OFF_CAM_POS              0x70u   /* BattleCameraModel.Position */
-#define RR_OFF_CAM_ROT              0x1Cu   /* OLD Orientation - unknown on 24/12, not read */
-#define RR_OFF_CAM_FWD              0x24u   /* BattleCameraModel.Forward */
-#define RR_OFF_CAM_RIGHT            0x54u   /* BattleCameraModel.Right */
-#define RR_OFF_CAM_UP               0x30u   /* BattleCameraModel.Up */
-#define RR_OFF_CAM_DIST             0x60u   /* OLD DistanceToFollowTarget - unused */
+/* BattleCameraModel (class "kjt", prev "orq") - newest-patch layout:
+ *   +0x20 orientation, +0x40 forward, +0x4C position, +0x58 up, +0x64 right,
+ *   +0x70 distance.  (The 24/12 patch had forward +0x24, up +0x30, right
+ *   +0x54, position +0x70 - the fields are interleaved differently again.)
+ * The projection uses fwd/right/up + FOV; CAM_DIST stays unused. */
+#define RR_OFF_CAM_POS              0x4Cu   /* BattleCameraModel.Position */
+#define RR_OFF_CAM_ROT              0x20u   /* BattleCameraModel.Orientation */
+#define RR_OFF_CAM_FWD              0x40u   /* BattleCameraModel.Forward */
+#define RR_OFF_CAM_RIGHT            0x64u   /* BattleCameraModel.Right */
+#define RR_OFF_CAM_UP               0x58u   /* BattleCameraModel.Up */
+#define RR_OFF_CAM_DIST             0x70u   /* BattleCameraModel.DistanceToFollowTarget */
 #define RR_OFF_HEALTH_VALUE         0x10u   /* HealthModel._health */
 #define RR_OFF_HEALTH_DEAD          0x18u   /* HealthModel._isDead */
 #define RR_OFF_HEALTH_MAX           0x20u   /* HealthModel._maxAmount */

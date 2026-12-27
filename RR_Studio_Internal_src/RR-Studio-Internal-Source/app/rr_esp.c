@@ -1335,7 +1335,7 @@ static int run_selftest(void) {
     check(RR_OFF_CHAR_TRANSFORM == 0x58, "BattleCharacterModel.Transform from dump (0x58)");
     check(RR_OFF_WEM_BATTLE_CHARS == 0x18, "WorldEntitiesModel._battleCharacters from dump (0x18)");
     check(RR_OFF_WORLD_ENTITIES == 0x38, "WorldModel.WorldEntitiesModel from dump (0x38)");
-    check(RR_OFF_CAM_POS == 0x70 && RR_OFF_CAM_FWD == 0x24, "BattleCameraModel Position/Forward (24/12)");
+    check(RR_OFF_CAM_POS == 0x4C && RR_OFF_CAM_FWD == 0x40, "BattleCameraModel Position/Forward (newest)");
 
     /* 3. projection math: camera at origin looking +Z, 90 deg vertical FOV */
     RR_CAMERA cam;
@@ -1480,10 +1480,10 @@ static int run_probe(void) {
 
     /* static-field candidates straight from the generated header */
     const struct { const char* n; uint32_t rva; } statics[] = {
-        { "WorldEntitiesModel", RR_SF_WORLDENTITIESMODEL },
+        { "eqj", RR_SF_WORLDENTITIESMODEL },
         { "WorldModel",         RR_SF_WORLDMODEL },
-        { "orq",  RR_SF_BATTLECAMERAMODEL },
-        { "sqq", RR_SF_BATTLECHARACTERMODEL },
+        { "kjt",  RR_SF_BATTLECAMERAMODEL },
+        { "ilb", RR_SF_BATTLECHARACTERMODEL },
     };
     for (int i = 0; i < (int)(sizeof(statics) / sizeof(statics[0])); i++) {
         if (!statics[i].rva) continue;
@@ -1517,14 +1517,14 @@ static int run_probe(void) {
         cls_of(obj, cn, sizeof(cn));
         out("[probe] player[0] class=%s\n", cn);
         uint64_t hits[8];
-        int h = chain_sweep_ptr(obj, 0x10, 0x200, "orq", hits, 8);
+        int h = chain_sweep_ptr(obj, 0x10, 0x200, "kjt", hits, 8);
         out("[probe] player[0] -> BattleCameraModel hits: %d\n", h);
         for (int i = 0; i < h; i++) out("    %llX\n", (unsigned long long)hits[i]);
     }
     if (PL(chain_addr("world"))) {
         uint64_t w = chain_addr("world");
         uint64_t hits[8];
-        int h = chain_sweep_ptr(w, 0x10, 0x200, "WorldEntitiesModel", hits, 8);
+        int h = chain_sweep_ptr(w, 0x10, 0x200, "eqj", hits, 8);
         out("[probe] world -> WorldEntitiesModel hits (offset 0x38 expected): %d\n", h);
         for (int i = 0; i < h; i++) {
             uint64_t e = hits[i];
@@ -1949,7 +1949,7 @@ static int run_itemset(const char* filter, int value) {
         int old_v, new_v = -1, dup = 0;
 
         if (!ci_contains(e->name, filter)) continue;
-        if (!u_is(e->inv, "InventoryItemDescription")) continue;
+        if (!u_is(e->inv, "xqf")) continue;
         for (k = 0; k < ndone; ++k) if (done[k] == e->inv) { dup = 1; break; }
         if (dup) continue;
         if (ndone < (int)(sizeof(done) / sizeof(done[0]))) done[ndone++] = e->inv;
@@ -3142,7 +3142,6 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR lpCmd, int nShow) {
     rr_drv_close();
     return 0;
 }
-
 
 
 

@@ -417,7 +417,7 @@ static int rrnc_resolve(void) {
 static int rrnc_bind(void) {
     g_material_class = rrnc_find_class("UnityEngine", "Material");
     g_object_class = rrnc_find_class("UnityEngine", "Object");
-    g_view_class = rrnc_find_class("Game.Battle.EntityModel.BattleCharacter.Views", "BattleCharacterEntityView");
+    g_view_class = rrnc_find_class("Game.Battle.EntityModel.BattleCharacter.Views", "hzm");
     if (!g_material_class || !g_object_class || !g_view_class) return 0;
 
     g_set_int = p_class_get_method_from_name(g_material_class, "SetInt", 2);

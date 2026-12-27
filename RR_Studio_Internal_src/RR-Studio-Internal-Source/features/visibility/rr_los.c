@@ -27,9 +27,9 @@ static void clear_locked(void) {
 static int source(uint64_t* world_out,uint64_t* data_out) {
     uint64_t world=game_world_addr(),battle=0,current_battle=0;
     game_scene_debug(&battle,NULL,NULL);
-    if(!PL(world)||!u_is(battle,"fzy")||rr_u64(battle+0x60)!=world)return 0;
+    if(!PL(world)||!u_is(battle,"zxl")||rr_u64(battle+0x60)!=world)return 0;
     uint64_t scene=rr_u64(battle+0x10); /* BattleEntitiesModel._physicsSceneModel */
-    if(!u_is(scene,"PhysicsSceneModel"))return 0;
+    if(!u_is(scene,"yof"))return 0;
     uint64_t data=rr_u64(scene+0x10);
     if(!u_is(data,"PhysicsData"))return 0;
     game_scene_debug(&current_battle,NULL,NULL);

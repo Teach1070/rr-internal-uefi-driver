@@ -228,7 +228,7 @@ static int install_silent_input_hook() {
         log_line("silent input hook disabled: unsupported GameAssembly build");
         return 0;
     }
-    void* klass = find_class("Models.Prediction.BattleInput", "BattleInputModel");
+    void* klass = find_class("Models.Prediction.BattleInput", "ezt");
     void* data_klass = find_class("Models.Prediction", "BattleInputData");
     if (!klass || !data_klass || !api.value_type(data_klass) ||
         entry(api.method(klass, "TryGetInputData", 2)) != (void*)(base + kInputRva)) {
@@ -458,10 +458,10 @@ static void silent_tick(uint64_t local,uint64_t updater,const RR_V3& origin,cons
         ok+=vector_write(pointer(local,"LastLookDirection","LastLookDirectionModel"),"Direction",dir)>0;
     }
     if (b->silent_path==1 || b->silent_path==2) {
-        uint64_t model=pointer(updater,"battleModel","fzg");
-        uint64_t input=pointer(model,"BattleInputModel");
+        uint64_t model=pointer(updater,"battleModel","zdd");
+        uint64_t input=pointer(model,"ezt");
         if (!input) input=pointer(model,"InputModel");
-        if (u_is(input,"BattleInputModel")) {
+        if (u_is(input,"ezt")) {
             FIELD look=field(input,"lookDirection"), changed=field(input,"IsLookDirectionChanged"),
                   spread=field(input,"ShotLookOffset");
             float h=hypotf(delta.x,delta.z), limit=1.553343034f;
@@ -501,7 +501,7 @@ static DWORD WINAPI feature_worker(void*) {
         int flash=live && b->anti_flash, loot=live && b->instant_inventory_reveal;
         uint64_t battle=0,updater=0; game_scene_debug(&battle,&updater,NULL);
         uint64_t local=live ? rr_local_player() : 0;
-        uint64_t priv=pointer(local,"PrivateModel","BattleCharacterPrivateModel");
+        uint64_t priv=pointer(local,"PrivateModel","izf");
         uint64_t player=pointer(battle,"Player","PlayerEntityModel");
         uint64_t client=pointer(player,"ClientModel","PlayerClientModel");
         uint64_t r=recoil ? pointer(client,"RecoilModel","RecoilModel") : 0;

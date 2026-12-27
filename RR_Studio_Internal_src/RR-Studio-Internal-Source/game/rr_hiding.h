@@ -57,7 +57,7 @@ static int rr_hide_object_read(uint64_t object,int id,RR_HIDE_OBJECT* out) {
 }
 static int rr_hide_objects_read(uint64_t world,RR_HIDE_OBJECT* out,int max) {
     uint64_t entries;int n,count=0;
-    if(!u_is(world,"WorldEntitiesModel")||!rr_hide_dictionary(rr_u64(world+RR_OFF_WEM_HIDE_OBJECTS),&n,&entries))return -1;
+    if(!u_is(world,"eqj")||!rr_hide_dictionary(rr_u64(world+RR_OFF_WEM_HIDE_OBJECTS),&n,&entries))return -1;
     for(int i=0;i<n;++i) {
         unsigned char row[24];int hash,id;uint64_t object;
         if(!rr_read(entries+(uint64_t)i*24,row,24))return -1;
@@ -87,7 +87,7 @@ static int rr_hide_slots_read(uint64_t battle_model,RR_HIDE_SLOT* out,int max) {
         memcpy(&key,row+8,8);memcpy(&slot,row+16,8);
         if(!u_is(key,"BattleCharacterSlotDescription")||!u_is(slot,"BattleCharacterSlotModel")||rr_u64(slot+RR_OFF_SLOT_DESC)!=key)return -1;
         uint64_t data=rr_u64(slot+RR_OFF_SLOT_DATA);
-        if(!u_is(data,"BattleCharacterSlotData"))return -1;
+        if(!u_is(data,"bbf"))return -1;
         uint64_t value=rr_u64(data+RR_OFF_SLOT_ENTITY_ID);
         if((!u_is(value,"BattleEntityIdData")&&!u_is(value,"IntData"))||!rr_read(value+0x18,&id,4)||id<-1)return -1;
         if(id<0)continue;
@@ -147,9 +147,9 @@ static int rr_hide_voice_read(uint64_t battle_model,RR_HIDE_SNAPSHOT* out) {
 static int rr_hide_read(uint64_t battle_model,uint64_t world,RR_HIDE_SNAPSHOT* out) {
     memset(out,0,sizeof(*out));
     int n=rr_hide_objects_read(world,out->objects,RR_MAX_HIDE_OBJECTS);if(n<0)return 0;out->nobjects=n;
-    if(!u_is(battle_model,"fzg"))return 1;
+    if(!u_is(battle_model,"zdd"))return 1;
     uint64_t battle=rr_u64(battle_model+RR_OFF_BATTLE_ENTITIES);
-    if(!u_is(battle,"fzy")||rr_u64(battle+RR_OFF_BATTLE_WORLD)!=world)return 1;
+    if(!u_is(battle,"zxl")||rr_u64(battle+RR_OFF_BATTLE_WORLD)!=world)return 1;
     n=rr_hide_slots_read(battle_model,out->slots,RR_MAX_PLAYERS);
     if(n>=0) {
         out->nslots=n;out->slots_known=1;out->voice_known=rr_hide_voice_read(battle_model,out);
