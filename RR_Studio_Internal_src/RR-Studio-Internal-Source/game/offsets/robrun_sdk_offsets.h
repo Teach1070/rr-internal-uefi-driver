@@ -60,7 +60,7 @@
 #define RR_OFF_SLOT_DATA                 0x10u  /* Models.Models.BattleCharacterSlots.BattleCharacterSlotModel._data_1 */
 #define RR_OFF_SLOT_DESC                 0x18u  /* Models.Models.BattleCharacterSlots.BattleCharacterSlotModel.Description */
 #define RR_OFF_SLOT_ENTITY_ID            0x20u  /* Models.Data.BattleCharacterSlotData.EntityId */
-#define RR_OFF_SLOT_NICKNAME             0x30u  /* Models.Data.BattleCharacterSlotData.Nickname */
+#define RR_OFF_SLOT_NICKNAME             0x20u  /* BattleCharacterSlotModel.<Nickname> (dump 26/12: 0x20, plain string; old data+0x30 = ClanTag) */
 #define RR_OFF_SLOT_USER_ID              0x38u  /* BattleCharacterSlotData._EOSProductUserId (dump 26/12: 0x38) */
 #define RR_OFF_SEATS_DATA                0x10u  /* Models.Models.VehicleSeats.VehicleSeatsModel._data_1 */
 #define RR_OFF_SEAT_OCCUPIED             0x20u  /* Models.Data.Vehicle.VehicleSeatData.Occupied */

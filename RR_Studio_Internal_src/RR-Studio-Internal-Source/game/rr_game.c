@@ -2549,7 +2549,7 @@ static void scene_atmosphere_frame(const BR_Config* cfg) {
         world = g_world;
         if (!sky_type) sky_type = scene_type("vfx");
         if (!sky_type) return;
-        controller = UNITY_FN(0x628E690u, SC_GET_REF)(sky_type, NULL);
+        controller = UNITY_FN(0x6E06A80u, SC_GET_REF)(sky_type, NULL);
         const uint64_t candidate = scene_alive(controller) && u_is(controller, "vfx")
             ? rr_u64(controller + 0x20) : 0;
         if (!scene_alive(candidate) || !u_is(candidate, "vfd")) return;
@@ -2589,8 +2589,8 @@ static void world_lighting_frame(uint64_t camera, const BR_Config* cfg) {
 
     if (sky_camera && (!sky_on || sky_camera != camera || settings_world != world)) {
         if (scene_alive(sky_camera)) {
-            UNITY_FN(0x61E2FD0u, SC_SET_COLOR)(sky_camera, &sky_color, NULL);
-            UNITY_FN(0x61E3320u, SC_SET_INT)(sky_camera, sky_flags, NULL);
+            UNITY_FN(0x6D5C760u, SC_SET_COLOR)(sky_camera, &sky_color, NULL);
+            UNITY_FN(0x6D5CAB0u, SC_SET_INT)(sky_camera, sky_flags, NULL);
         }
         sky_camera = 0;
     }
@@ -2599,36 +2599,36 @@ static void world_lighting_frame(uint64_t camera, const BR_Config* cfg) {
         fog_original = 0;
     }
     if (cfg->world_sun || light) {
-        const uint64_t sun = UNITY_FN(0x6211280u, SC_GET_OBJ)(NULL);
+        const uint64_t sun = UNITY_FN(0x6D89520u, SC_GET_OBJ)(NULL);
         if (light && (sun != light || !cfg->world_sun)) {
-            if (scene_alive(light)) UNITY_FN(0x62271D0u, SC_SET_FLOAT)(light, sunlight, NULL);
+            if (scene_alive(light)) UNITY_FN(0x6D9F700u, SC_SET_FLOAT)(light, sunlight, NULL);
             light = 0;
         }
         if (cfg->world_sun && scene_alive(sun)) {
             if (!light) {
-                sunlight = UNITY_FN(0x62253C0u, SC_GET_FLOAT)(sun, NULL);
+                sunlight = UNITY_FN(0x6D9D8F0u, SC_GET_FLOAT)(sun, NULL);
                 if (isfinite(sunlight) && sunlight >= 0 && sunlight < 100) light = sun;
             }
-            if (light) UNITY_FN(0x62271D0u, SC_SET_FLOAT)(light, sunlight*cfg->world_sun_pct/100.0f, NULL);
+            if (light) UNITY_FN(0x6D9F700u, SC_SET_FLOAT)(light, sunlight*cfg->world_sun_pct/100.0f, NULL);
         }
     }
     scene_atmosphere_frame(cfg);
     if (cfg->world_fog_off || fog_original) {
         typedef unsigned char (*GET_FOG)(void*);
         typedef void (*SET_FOG)(unsigned char, void*);
-        if (!fog_original) fog_original = 1 + UNITY_FN(0x6210F60u, GET_FOG)(NULL);
-        UNITY_FN(0x6211910u, SET_FOG)(cfg->world_fog_off ? 0 : fog_original - 1, NULL);
+        if (!fog_original) fog_original = 1 + UNITY_FN(0x6D89200u, GET_FOG)(NULL);
+        UNITY_FN(0x6D89BB0u, SET_FOG)(cfg->world_fog_off ? 0 : fog_original - 1, NULL);
         if (!cfg->world_fog_off) fog_original = 0;
     }
     if (sky_on && scene_alive(camera)) {
         if (!sky_camera) {
-            sky_flags = UNITY_FN(0x61DFD00u, SC_GET_INT)(camera, NULL);
-            UNITY_FN(0x61DF900u, SC_GET_COLOR)(&sky_color, camera, NULL);
+            sky_flags = UNITY_FN(0x6D59490u, SC_GET_INT)(camera, NULL);
+            UNITY_FN(0x6D59090u, SC_GET_COLOR)(&sky_color, camera, NULL);
             sky_camera = camera;
         }
         const RR_Q4 clear = cfg->world_sky_color ? scene_color(cfg, BR_COLOR_SKY) : sky_color;
-        UNITY_FN(0x61E2FD0u, SC_SET_COLOR)(camera, &clear, NULL);
-        UNITY_FN(0x61E3320u, SC_SET_INT)(camera, 2, NULL);  /* CameraClearFlags.SolidColor */
+        UNITY_FN(0x6D5C760u, SC_SET_COLOR)(camera, &clear, NULL);
+        UNITY_FN(0x6D5CAB0u, SC_SET_INT)(camera, 2, NULL);  /* CameraClearFlags.SolidColor */
     }
 }
 
@@ -5624,7 +5624,7 @@ static void capture_muzzle(uint64_t world) {
     for (int i=0; i<_countof(roots); ++i) {
         const uint64_t root = rr_u64(view + roots[i]);
         if (!u_is(root, "Transform") || !scene_alive(root)) continue;
-        const uint64_t weapon = UNITY_FN(0x627D6B0u, GET_CHILD)(root, weapon_type, 0, NULL);
+        const uint64_t weapon = UNITY_FN(0x6E135D0u, GET_CHILD)(root, weapon_type, 0, NULL);
         const uint64_t muzzle = u_is(weapon, "hnr") ? rr_u64(weapon + 0x30) : 0;
         if (!u_is(muzzle, "Transform") || !scene_alive(muzzle)) continue;
         RR_V3 point;
